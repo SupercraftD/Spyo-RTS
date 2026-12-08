@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="TrainMaton" format=3 uid="uid://3n8t3rgm7aqm"]
+
+[ext_resource type="Script" uid="uid://5c6hkl1fkd4h" path="res://Abilities/TrainMaton.gd" id="1_bas85"]
+[ext_resource type="Texture2D" uid="uid://byi6io1tmr4id" path="res://assets/units/matonunit.png" id="1_i375w"]
+
+[resource]
+script = ExtResource("1_bas85")
+time = 60
+trainIcon = ExtResource("1_i375w")
+icon = ExtResource("1_i375w")
+name = &"Train Maton"
+defaultClear = false
+metadata/_custom_type_script = "uid://5c6hkl1fkd4h"

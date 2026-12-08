@@ -1,0 +1,22 @@
+[gd_scene format=3 uid="uid://dibqfa2t3ueug"]
+
+[ext_resource type="Script" uid="uid://bfb5q07wafalc" path="res://Building/SpyleonDeposit.gd" id="1_q2qte"]
+[ext_resource type="Texture2D" uid="uid://dr5q1j6o4oxbb" path="res://assets/units/spyleondeposit.png" id="2_ij124"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_0wago"]
+size = Vector2(84, 112)
+
+[node name="SpyleonDeposit" type="Node2D" unique_id=593953020]
+script = ExtResource("1_q2qte")
+size = Vector2i(84, 112)
+unitName = &"Spyleon Deposit"
+icon = ExtResource("2_ij124")
+metadata/_custom_type_script = "uid://bfb5q07wafalc"
+
+[node name="Spyleondeposit" type="Sprite2D" parent="." unique_id=1649247434]
+position = Vector2(45, 54)
+texture = ExtResource("2_ij124")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=472577036]
+position = Vector2(42, 55)
+shape = SubResource("RectangleShape2D_0wago")

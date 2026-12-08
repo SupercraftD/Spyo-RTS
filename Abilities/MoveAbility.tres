@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="MoveAbility" format=3 uid="uid://bt8fqd2f2vxtr"]
+
+[ext_resource type="Texture2D" uid="uid://1a8hau4coswp" path="res://assets/icons/move.png" id="1_5tuty"]
+[ext_resource type="Script" uid="uid://jn4xusk4i8em" path="res://Abilities/Move.gd" id="1_a6bg3"]
+
+[resource]
+script = ExtResource("1_a6bg3")
+icon = ExtResource("1_5tuty")
+name = &"Move"
+takesRightClick = true
+metadata/_custom_type_script = "uid://jn4xusk4i8em"

@@ -1,0 +1,27 @@
+[gd_scene format=3 uid="uid://b6chnxuq3s8jf"]
+
+[ext_resource type="Script" uid="uid://2dassfro05hm" path="res://Building/tradeship.gd" id="1_jn2k6"]
+[ext_resource type="Texture2D" uid="uid://cm40hncwjn6vc" path="res://assets/units/tradeship.png" id="1_xqagl"]
+[ext_resource type="Script" uid="uid://bgcn1bj0erk1s" path="res://Abilities/Ability.gd" id="2_8wlpp"]
+[ext_resource type="Resource" uid="uid://3n8t3rgm7aqm" path="res://Abilities/TrainMatonAbility.tres" id="3_8wlpp"]
+[ext_resource type="Resource" uid="uid://byy1ne0hh3ms3" path="res://Abilities/SetRallyPointAbility.tres" id="4_6eta2"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_0wago"]
+size = Vector2(128, 128)
+
+[node name="Tradeship" type="Node2D" unique_id=305746605]
+script = ExtResource("1_jn2k6")
+size = Vector2i(128, 128)
+isProducer = true
+maxhp = 500
+abilities = Array[ExtResource("2_8wlpp")]([ExtResource("3_8wlpp"), ExtResource("4_6eta2")])
+unitName = &"Tradeship"
+icon = ExtResource("1_xqagl")
+
+[node name="Tradeship" type="Sprite2D" parent="." unique_id=104565779]
+position = Vector2(64, 64)
+texture = ExtResource("1_xqagl")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1305920871]
+position = Vector2(64, 64)
+shape = SubResource("RectangleShape2D_0wago")

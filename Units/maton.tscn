@@ -1,0 +1,37 @@
+[gd_scene format=3 uid="uid://cfs61dm3sts7t"]
+
+[ext_resource type="Script" uid="uid://d0vlxfgnfjn28" path="res://Units/maton.gd" id="1_3egmq"]
+[ext_resource type="Texture2D" uid="uid://byi6io1tmr4id" path="res://assets/units/matonunit.png" id="1_ehkvr"]
+[ext_resource type="Script" uid="uid://bgcn1bj0erk1s" path="res://Abilities/Ability.gd" id="2_e5vbc"]
+[ext_resource type="Resource" uid="uid://bt8fqd2f2vxtr" path="res://Abilities/MoveAbility.tres" id="3_4ljnv"]
+[ext_resource type="Resource" uid="uid://cch3nbibqdyb6" path="res://Abilities/StopAbility.tres" id="4_yq7th"]
+[ext_resource type="Resource" uid="uid://b03frmc505son" path="res://Abilities/MineAbility.tres" id="5_2i02o"]
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_iw64i"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1_ehkvr")
+}],
+"loop": 1,
+"name": &"idle",
+"speed": 5.0
+}]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_0wago"]
+radius = 18.0
+
+[node name="Maton" type="Node2D" unique_id=1770746719]
+script = ExtResource("1_3egmq")
+radius = 18
+abilities = Array[ExtResource("2_e5vbc")]([ExtResource("3_4ljnv"), ExtResource("4_yq7th"), ExtResource("5_2i02o")])
+unitName = &"Maton"
+icon = ExtResource("1_ehkvr")
+
+[node name="Sprite" type="AnimatedSprite2D" parent="." unique_id=1411122475]
+scale = Vector2(0.5, 0.5)
+sprite_frames = SubResource("SpriteFrames_iw64i")
+animation = &"idle"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=856100592]
+shape = SubResource("CircleShape2D_0wago")

@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="SetRallyPointAbility" format=3 uid="uid://byy1ne0hh3ms3"]
+
+[ext_resource type="Texture2D" uid="uid://c48mahj3tkj3v" path="res://assets/icons/setrallypoint.png" id="1_fgil8"]
+[ext_resource type="Script" uid="uid://dgy6uytr3yjqx" path="res://Abilities/SetRallyPoint.gd" id="1_vjgmj"]
+
+[resource]
+script = ExtResource("1_vjgmj")
+icon = ExtResource("1_fgil8")
+name = &"Set Rally Point"
+defaultClear = false
+takesRightClick = true
+quickPriority = true
+metadata/_custom_type_script = "uid://dgy6uytr3yjqx"
