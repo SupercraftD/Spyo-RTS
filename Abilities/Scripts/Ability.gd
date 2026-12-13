@@ -24,3 +24,6 @@ func unqueue(entity: Entity, world: World, details: Dictionary) -> void:
 @abstract func requiredPrompt(unit : Entity, world : World) -> PROMPTS
 
 @abstract func cancel(unit : Entity, world : World) -> void
+
+func wrapup(entity: Entity, world: World, details: Dictionary) -> void:
+	pass

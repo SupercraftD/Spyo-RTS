@@ -47,6 +47,29 @@ func spawn_building(scene: PackedScene, pos: Vector2, team: int, auto_construct:
 		building.finish()
 	return building
 
+func damageEntity(target : Entity, amount : int, attacker : Entity = null) -> void:
+	if not is_instance_valid(target) or amount <= 0:
+		return
+
+	target.hp -= amount
+
+	if target.hp > 0:
+		return
+
+	if target is Building:
+		destroyBuilding(target as Building)
+	elif target is Unit:
+		destroyUnit(target as Unit)
+
+
+func destroyUnit(unit : Unit) -> void:
+	assert(is_instance_valid(unit))
+
+	_clear_entity_references(unit)
+	allUnits.erase(unit)
+	entities_by_id.erase(unit.sim_id)
+	unit.die()
+
 func destroyBuilding(building : Building):
 	building._on_destroyed()
 
@@ -81,10 +104,13 @@ func tick():
 	for cancel in inp.cancels:
 		cancel_order_at.callv(cancel)
 	
-	for unit in allUnits:
-		unit.tick(self)
-	for building in allBuildings:
-		building.tick(self)
+	for unit in allUnits.duplicate():
+		if is_instance_valid(unit) and unit in allUnits:
+			unit.tick(self)
+
+	for building in allBuildings.duplicate():
+		if is_instance_valid(building) and building in allBuildings:
+			building.tick(self)
 
 func commandEntity(entity : Entity, ability : Ability, details : Dictionary, clear : bool):
 	if clear:
@@ -94,6 +120,8 @@ func commandEntity(entity : Entity, ability : Ability, details : Dictionary, cle
 				entity.abilities[a.idx].cancel(entity, self)
 			entity.abilities[a.idx].unqueue(entity, self, a.details)
 		entity.currentState = entity.STATE.IDLE
+		entity.currentAbility = -1
+		entity.currentAbilityDetails = {}
 		entity.orderQueue = []
 	
 	var cop = details.duplicate()
@@ -276,8 +304,9 @@ func _on_building_built(b: Building) -> void:
 		allBuildings.append(b)
 	
 	$NavigationRegion2D.rebuild_navigation()
-
-func _on_building_destroyed(b: Building) -> void:
+	
+func _on_building_destroyed(b : Building) -> void:
+	_clear_entity_references(b)
 	entities_by_id.erase(b.sim_id)
 	allBuildings.erase(b)
 	$NavigationRegion2D.rebuild_navigation()
@@ -287,3 +316,62 @@ func _physics_process(delta):
 
 func getMyPlayer(team : int) -> Player:
 	return p1
+
+
+func getAttackTargetAt(pos : Vector2, team : int) -> Entity:
+	for u : Unit in allUnits:
+
+		if pos.distance_squared_to(u.global_position) <= (u.radius + 8.0) ** 2:
+			return u
+
+	for b : Building in allBuildings:
+		if b is SpyleonDeposit:
+			continue
+
+		var rect := Rect2(b.global_position, Vector2(b.size))
+		if rect.grow(4.0).has_point(pos):
+			return b
+
+	return null
+
+func _clear_entity_references(target : Entity) -> void:
+	p1.selectedUnits.erase(target)
+
+	for u : Unit in allUnits:
+		if u != target:
+			_clear_entity_orders(u, target)
+
+	for b : Building in allBuildings:
+		if b != target:
+			_clear_entity_orders(b, target)
+
+
+func _clear_entity_orders(entity : Entity, target : Entity) -> void:
+	for i in range(entity.orderQueue.size() - 1, -1, -1):
+		var entry: Dictionary = entity.orderQueue[i]
+		var details: Dictionary = entry.details
+
+		# Remove construction orders referencing the destroyed building.
+		if details.get("building") == target:
+			var ab: Ability = entity.abilities[entry.idx]
+
+			if i == 0 and entity.currentState == Entity.STATE.ACTING:
+				ab.cancel(entity, self)
+
+			ab.unqueue(entity, self, details)
+			entity.orderQueue.remove_at(i)
+
+			if i == 0:
+				entity.currentState = Entity.STATE.IDLE
+				entity.currentAbility = -1
+				entity.currentAbilityDetails = {}
+
+			continue
+
+		# Invalidate references used by other abilities.
+		if details.get("target") == target:
+			details.target = null
+		if details.get("deposit") == target:
+			details.deposit = null
+		if details.get("dropoff") == target:
+			details.dropoff = null

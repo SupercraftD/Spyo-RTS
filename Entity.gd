@@ -1,5 +1,50 @@
 class_name Entity extends Node2D
 
+class HealthBar extends ProgressBar:
+	var entity: Entity
+	var offset := Vector2.ZERO
+
+	func _process(_delta):
+		if not is_instance_valid(entity) or entity.is_queued_for_deletion():
+			queue_free()
+			return
+
+		global_position = entity.global_position + offset
+		value = entity.hp
+		visible = entity.hp != entity.maxhp
+var health_bar: HealthBar
+
+func _create_health_bar():
+	health_bar = HealthBar.new()
+	health_bar.entity = self
+	health_bar.min_value = 0
+	health_bar.max_value = maxhp
+	health_bar.show_percentage = false
+	health_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	health_bar.focus_mode = Control.FOCUS_NONE
+
+	if self is Building:
+		var b := self as Building
+		health_bar.size = Vector2(minf(maxf(float(b.size.x) - 8.0, 48.0), 120.0), 6.0)
+		health_bar.offset = Vector2((b.size.x - health_bar.size.x) / 2.0, -14.0)
+	else:
+		var u := self as Unit
+		health_bar.size = Vector2(36, 5)
+		health_bar.offset = Vector2(-18, -u.radius - 12.0)
+
+	health_bar.z_index = 10
+
+	var background := StyleBoxFlat.new()
+	background.bg_color = Color(0.05, 0.05, 0.05, 0.9)
+
+	var fill := StyleBoxFlat.new()
+	fill.bg_color = Color.GREEN
+
+	health_bar.add_theme_stylebox_override("background", background)
+	health_bar.add_theme_stylebox_override("fill", fill)
+
+	get_parent().add_child(health_bar)
+
 @export var maxhp := 10
 var hp : int
 
@@ -24,6 +69,7 @@ func spawn():
 
 func _ready():
 	spawn()
+	_create_health_bar()
 
 func execute(idx : int, world : World, details : Dictionary):
 	currentState = STATE.ACTING
@@ -34,13 +80,16 @@ func execute(idx : int, world : World, details : Dictionary):
 func tick(world : World):
 	if currentState == STATE.ACTING:
 		if abilities[currentAbility].tick(self, world, currentAbilityDetails):
+			abilities[currentAbility].wrapup(self, world, currentAbilityDetails)
 			orderQueue.pop_front()
 			currentState = STATE.IDLE
 			currentAbility = -1
+			currentAbilityDetails = {}
 	
 	if currentState == STATE.IDLE and orderQueue.size()>0:
 		execute(orderQueue[0].idx, world, orderQueue[0].details)
 	
-
 func die():
+	if is_instance_valid(health_bar):
+		health_bar.queue_free()
 	queue_free()

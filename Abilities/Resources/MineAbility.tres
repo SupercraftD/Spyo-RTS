@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="MineAbility" format=3 uid="uid://b03frmc505son"]
 
 [ext_resource type="Texture2D" uid="uid://bcpg2cauvcse0" path="res://assets/icons/mineicon.png" id="1_dh6mm"]
-[ext_resource type="Script" uid="uid://b25waufx1uquq" path="res://Abilities/Mine.gd" id="1_jm5nj"]
+[ext_resource type="Script" uid="uid://b25waufx1uquq" path="res://Abilities/Scripts/Mine.gd" id="1_jm5nj"]
 
 [resource]
 script = ExtResource("1_jm5nj")

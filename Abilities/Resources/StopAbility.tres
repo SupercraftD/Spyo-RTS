@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="StopAbility" format=3 uid="uid://cch3nbibqdyb6"]
 
-[ext_resource type="Script" uid="uid://ra7ka5ogd0lh" path="res://Abilities/Stop.gd" id="1_85qyk"]
+[ext_resource type="Script" uid="uid://ra7ka5ogd0lh" path="res://Abilities/Scripts/Stop.gd" id="1_85qyk"]
 [ext_resource type="Texture2D" uid="uid://d08gupm7lse87" path="res://assets/icons/stop.png" id="1_n8yn6"]
 
 [resource]

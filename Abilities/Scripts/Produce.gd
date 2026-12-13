@@ -6,7 +6,7 @@
 @export var trainIcon : Texture2D
 
 func canExecute(unit : Entity, world : World) -> bool:
-	return world.getMyPlayer(unit.team).spyleons >= cost
+	return world.getMyPlayer(unit.team).spyleons >= cost and (unit.finished if unit is Building else true)
 
 func queue(entity: Entity, world: World, details: Dictionary) -> void:
 	world.getMyPlayer(entity.team).spyleons -= cost
