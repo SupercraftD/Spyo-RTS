@@ -18,10 +18,10 @@ abilities = Array[ExtResource("2_8wlpp")]([ExtResource("3_8wlpp"), ExtResource("
 unitName = &"Tradeship"
 icon = ExtResource("1_xqagl")
 
-[node name="Tradeship" type="Sprite2D" parent="." unique_id=104565779]
-position = Vector2(64, 64)
-texture = ExtResource("1_xqagl")
-
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1305920871]
 position = Vector2(64, 64)
 shape = SubResource("RectangleShape2D_0wago")
+
+[node name="Tradeship" type="Sprite2D" parent="." unique_id=104565779]
+position = Vector2(64, 64)
+texture = ExtResource("1_xqagl")

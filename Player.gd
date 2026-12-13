@@ -127,17 +127,27 @@ func getInputs() -> Dictionary:
 			var first := selectedUnits[0]
 			var ma = first.abilities.find_custom(func(x):return x.takesRightClick)
 			if ma != -1:
-				pendingCommands.append([self, first.abilities[ma], selectedUnits, {targetPos = get_global_mouse_position()}, first.abilities[ma].defaultClear])
-			
+				pendingCommands.append([self, first.abilities[ma], selectedUnits, {targetPos = get_global_mouse_position()}, false if Input.is_action_pressed("chain_commands") else first.abilities[ma].defaultClear])
+	
+	if pending_building != null:
+		pending_building.global_position = get_global_mouse_position() - pending_building.size/2.0
+		if world.validBuildingSpot(pending_building.global_position, pending_building.size):
+			pending_building.modulate = Color.GREEN 
+		else:
+			pending_building.modulate = Color.RED
 	
 	if Input.is_action_just_pressed("left_click"):
 		
-		handle_world_click(get_global_mouse_position())
-		
-		if not _is_over_panel(ui_panel):
+		if pending_building == null:
+			handle_world_click(get_global_mouse_position())
+			
+			if not _is_over_panel(ui_panel):
+				lmbDown = true
+				lmbCorner = get_global_mouse_position()
+		elif world.validBuildingSpot(pending_building.global_position, pending_building.size):
+			handle_world_click(pending_building.global_position)
 			lmbDown = true
 			lmbCorner = get_global_mouse_position()
-	
 	if not Input.is_action_pressed("left_click"):
 		if lmbDown:
 			
@@ -189,33 +199,55 @@ func getInputs() -> Dictionary:
 	}
 
 var pending_ability: Ability = null
-
+var pending_building : Building = null
 
 func _on_ui_ability_selected(ability: Ability) -> void:
 	if ability == null or selectedUnits.is_empty() or world == null:
 		return
+	
+	cancel_pending_ability()
+	
 	var first := selectedUnits[0]
 	var prompt_type = ability.requiredPrompt(first, world)
 
 	if prompt_type == Ability.PROMPTS.NONE:
 		pending_ability = null
-		pendingCommands.append([self, ability, selectedUnits, {}, ability.defaultClear])
-	else:
+		pendingCommands.append([self, ability, selectedUnits, {}, false if Input.is_action_pressed("chain_commands") else ability.defaultClear])
+	elif prompt_type == Ability.PROMPTS.POSITION:
 		Input.set_default_cursor_shape(Input.CURSOR_POINTING_HAND)
 		pending_ability = ability
+	elif prompt_type == Ability.PROMPTS.BUILDING:
+		Input.set_default_cursor_shape(Input.CURSOR_POINTING_HAND)
+		pending_ability = ability
+		pending_building = Registry.getPackedScene(ability.buildingScene).instantiate()
+		add_child(pending_building)
 
 func handle_world_click(world_pos: Vector2) -> void:
 	if pending_ability == null or world == null:
 		return
-	Input.set_default_cursor_shape(Input.CURSOR_ARROW)
 	_move_pings.append(MovePing.new(get_global_mouse_position()))
+	
+	
 	var ability := pending_ability
-	pending_ability = null
-	pendingCommands.append([self, ability, selectedUnits, { "targetPos": world_pos }, ability.defaultClear])
+	
+	if not Input.is_action_pressed("chain_commands"):
+		Input.set_default_cursor_shape(Input.CURSOR_ARROW)
+		pending_ability = null
+	
+		if pending_building != null:
+			pending_building.queue_free()
+		pending_building = null
+	pendingCommands.append([self, ability, selectedUnits, { "targetPos": world_pos }, false if Input.is_action_pressed("chain_commands") else ability.defaultClear])
 	justClickedAbility = true
 
 func cancel_pending_ability() -> void:
 	pending_ability = null
+
+	if is_instance_valid(pending_building):
+		pending_building.queue_free()
+
+	pending_building = null
+	Input.set_default_cursor_shape(Input.CURSOR_ARROW)
 
 func _on_ui_production_cancel_requested(building: Building, queue_index: int) -> void:
 	if building == null or not is_instance_valid(building) or world == null:

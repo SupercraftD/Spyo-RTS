@@ -3,10 +3,11 @@
 @export var icon : Texture2D
 @export var name : StringName
 @export var defaultClear := true
+@export var hiddenFromGrid := false
 
 @export var takesRightClick := false
 
-enum PROMPTS {NONE, POSITION, UNIT}
+enum PROMPTS {NONE, POSITION, UNIT, BUILDING}
 
 @abstract func canExecute(unit : Entity, world : World) -> bool
 

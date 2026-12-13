@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ReturnMenuAbility" format=3 uid="uid://domwiky74rrlt"]
+
+[ext_resource type="Script" uid="uid://fg61ymwbwgxi" path="res://Abilities/ReturnMenu.gd" id="1_k6ji0"]
+[ext_resource type="Texture2D" uid="uid://d08gupm7lse87" path="res://assets/icons/stop.png" id="1_wy8qe"]
+
+[resource]
+script = ExtResource("1_k6ji0")
+icon = ExtResource("1_wy8qe")
+name = &"Return to Menu"
+defaultClear = false
+hiddenFromGrid = true
+metadata/_custom_type_script = "uid://fg61ymwbwgxi"

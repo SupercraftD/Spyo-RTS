@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="BuildMenuAbility" format=3 uid="uid://cmrl254tdpkx3"]
+
+[ext_resource type="Script" uid="uid://m61uic170eu" path="res://Abilities/BuildMenu.gd" id="1_4at1b"]
+[ext_resource type="Texture2D" uid="uid://btuwgejniacud" path="res://assets/icons/buildicon.png" id="1_de0f1"]
+
+[resource]
+script = ExtResource("1_4at1b")
+icon = ExtResource("1_de0f1")
+name = &"Show Build Menu"
+defaultClear = false
+metadata/_custom_type_script = "uid://m61uic170eu"

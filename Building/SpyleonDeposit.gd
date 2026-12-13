@@ -132,3 +132,8 @@ func _count_nearby_miners( pt: Vector2, world: World, exclude_unit: Unit = null)
 			count += 1
 
 	return count
+
+
+func _process(_delta):
+	if remaining_spyleons <= 0:
+		modulate = Color(0,0,0,0.5)

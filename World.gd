@@ -42,9 +42,36 @@ func spawn_building(scene: PackedScene, pos: Vector2, team: int, auto_construct:
 	
 	_register_entity(building, pos, team)
 	registerBuild(building)
-	if auto_construct and building.has_method("construct"):
-		building.construct(self)
+	building.construct(self)
+	if auto_construct:
+		building.finish()
 	return building
+
+func destroyBuilding(building : Building):
+	building._on_destroyed()
+
+func validBuildingSpot(pos : Vector2, size: Vector2i) -> bool:
+	var rect := Rect2(pos, Vector2(size))
+
+	# Check building overlap
+	for b : Building in allBuildings:
+		var other_rect := Rect2(b.global_position, Vector2(b.size))
+		if rect.intersects(other_rect):
+			return false
+
+	# Check tile collisions
+	var tm := tile_map
+	var min_cell := tm.local_to_map(tm.to_local(pos))
+	var max_cell := tm.local_to_map(tm.to_local(pos + Vector2(size) - Vector2.ONE * 0.001))
+
+	for x in range(min_cell.x, max_cell.x + 1):
+		for y in range(min_cell.y, max_cell.y + 1):
+			var data := tm.get_cell_tile_data(Vector2i(x, y))
+
+			if data == null or data.get_collision_polygons_count(0) > 0:
+				return false
+
+	return true
 
 func tick():
 	
@@ -103,37 +130,120 @@ func issue_ability(player: Player, ability: Ability, entities: Array[Entity], de
 	if ability == null:
 		return
 	
-	if ability is MoveAbility:
 
+	if ability is MoveAbility:
+	
+		var target_deposit: SpyleonDeposit = null
+		var best_dist_sq := INF
+		
+		var unbuiltBuilding : Building = null
+		var bdsq := INF
+		
+		for b : Building in allBuildings:
+			if b is SpyleonDeposit:
+			
+				var deposit := b as SpyleonDeposit
+				if deposit.remaining_spyleons <= 0:
+					continue
+				
+				var rect := Rect2(deposit.global_position, Vector2(deposit.size))
+				if not rect.grow(16.0).has_point(details.targetPos):
+					continue
+				
+				var closest : Vector2 = details.targetPos.clamp(rect.position, rect.end)
+				var dist_sq = details.targetPos.distance_squared_to(closest)
+				
+				if dist_sq < best_dist_sq:
+					best_dist_sq = dist_sq
+					target_deposit = deposit
+			elif b.finished == false and b.team == player.team:
+				var rect := Rect2(b.global_position, Vector2(b.size))
+				if not rect.grow(16.0).has_point(details.targetPos):
+					continue
+				
+				var closest : Vector2 = details.targetPos.clamp(rect.position, rect.end)
+				var dist_sq = details.targetPos.distance_squared_to(closest)
+				
+				if dist_sq < bdsq:
+					bdsq = dist_sq
+					unbuiltBuilding = b
+
+		
 		var movingUnits : Array[Entity] = []
 		
 		for u in entities:
-			for a in u.abilities:
-				if a is MoveAbility:
-					movingUnits.append(u)
-					break
-		
-		if movingUnits.size()>0:
+			if not is_instance_valid(u) or u.team != player.team:
+				continue
 			
-			# Build bounding box around the selected group
+			var mine_ability: MineAbility = null
+			var build_ability : BuildAbility = null
+			var has_move := false
+			
+			for a in u.abilities:
+				if a is MineAbility:
+					mine_ability = a
+				if a is MoveAbility:
+					has_move = true
+				if a is BuildAbility:
+					build_ability = a
+			
+			if target_deposit != null and mine_ability != null and mine_ability.canExecute(u, self):
+				commandEntity(u, mine_ability, {targetPos = details.targetPos}, clear)
+			elif unbuiltBuilding != null and build_ability != null and unbuiltBuilding.team == u.team:
+				commandEntity(u, build_ability, {targetPos = details.targetPos, building=unbuiltBuilding}, clear)
+			elif has_move:
+				movingUnits.append(u)
+		
+		if movingUnits.size() > 0:
 			var min_pos := movingUnits[0].global_position
 			var max_pos := min_pos
 			var centroid := Vector2.ZERO
+			
 			for u in movingUnits:
 				min_pos = min_pos.min(u.global_position)
 				max_pos = max_pos.max(u.global_position)
 				centroid += u.global_position
 			centroid /= movingUnits.size()
-
-			# Add a small padding so tight lines still count as a box
+			
 			var box := Rect2(min_pos - Vector2.ONE * 16.0, (max_pos - min_pos) + Vector2.ONE * 32.0)
 			var preserve_formation := not box.has_point(details.targetPos)
-
+			
 			for u in movingUnits:
 				var dest : Vector2 = details.targetPos + (u.global_position - centroid) if preserve_formation else details.targetPos
 				commandEntity(u, ability, {targetPos = dest}, clear)
 		return
 
+	if ability is BuildAbility:
+		var builder: Entity = null
+		var fallback: Entity = null
+
+		for u in entities:
+			if not is_instance_valid(u) or u.team != player.team:
+				continue
+			if ability not in u.abilities or not ability.canExecute(u, self):
+				continue
+
+			if fallback == null:
+				fallback = u
+
+			var already_building := false
+
+			for order in u.orderQueue:
+				var idx: int = order.idx
+				if idx >= 0 and idx < u.abilities.size() and u.abilities[idx] is BuildAbility:
+					already_building = true
+					break
+
+			if not already_building:
+				builder = u
+				break
+
+		if builder != null:
+			commandEntity(builder, ability, details.duplicate(), clear)
+		elif fallback != null:
+			commandEntity(fallback, ability, details.duplicate(), false)
+
+		return
 	
 	for entity in entities:
 		if not is_instance_valid(entity):
@@ -168,6 +278,7 @@ func _on_building_built(b: Building) -> void:
 	$NavigationRegion2D.rebuild_navigation()
 
 func _on_building_destroyed(b: Building) -> void:
+	entities_by_id.erase(b.sim_id)
 	allBuildings.erase(b)
 	$NavigationRegion2D.rebuild_navigation()
 

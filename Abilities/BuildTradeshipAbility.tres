@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="BuildAbility" format=3 uid="uid://cccbjnmvqllv2"]
+
+[ext_resource type="Texture2D" uid="uid://cm40hncwjn6vc" path="res://assets/units/tradeship.png" id="1_cg6ls"]
+[ext_resource type="Script" uid="uid://bkm4ycmjo15mb" path="res://Abilities/Build.gd" id="2_27t0i"]
+
+[resource]
+script = ExtResource("2_27t0i")
+buildingScene = "Tradeship"
+cost = 400
+buildIcon = ExtResource("1_cg6ls")
+icon = ExtResource("1_cg6ls")
+name = &"Build Tradeship"
+hiddenFromGrid = true
+metadata/_custom_type_script = "uid://bkm4ycmjo15mb"

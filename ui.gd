@@ -177,7 +177,7 @@ func rebuildAbilityGrid(current) -> void:
 	
 	_grid_abilities.clear()
 	for ab: Ability in first.abilities:
-		if ab == null:
+		if ab == null or ab.hiddenFromGrid:
 			continue
 		var btn := AbilitySlot.new(ab, HOTKEY_ACTIONS[_grid_abilities.size()])
 		btn.pressed.connect(_on_ability_button_pressed.bind(ab))
@@ -185,7 +185,22 @@ func rebuildAbilityGrid(current) -> void:
 		_grid_abilities.append(ab)
 
 func _on_ability_button_pressed(ability: Ability) -> void:
-	ability_selected.emit(ability)
+	
+	if ability is MenuAbility:
+		
+		for child in ability_grid.get_children():
+			child.queue_free()
+
+		_grid_abilities.clear()
+		
+		for ab: Ability in myplayer.selectedUnits[0].abilities:
+			if ability.display(ab):
+				var btn := AbilitySlot.new(ab, HOTKEY_ACTIONS[_grid_abilities.size()])
+				btn.pressed.connect(_on_ability_button_pressed.bind(ab))
+				ability_grid.add_child(btn)
+				_grid_abilities.append(ab)
+	else:
+		ability_selected.emit(ability)
 
 func _same_selection(a: Array[Entity], b: Array[Entity]) -> bool:
 	if a.size() != b.size():
