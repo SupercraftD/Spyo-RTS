@@ -2,6 +2,7 @@ class_name World extends Node2D
 
 var allUnits : Array[Unit] = []
 var allBuildings : Array[Building] = []
+var allProjectiles: Array[Projectile] = []
 
 var p1 : Player
 
@@ -47,6 +48,21 @@ func spawn_building(scene: PackedScene, pos: Vector2, team: int, auto_construct:
 		building.finish()
 	return building
 
+func spawn_projectile(scene: PackedScene, source: Entity, target: Entity, weapon: Weapon) -> Projectile:
+	assert(scene != null)
+	assert(is_instance_valid(source))
+	assert(is_instance_valid(target))
+
+	var projectile := scene.instantiate() as Projectile
+	assert(projectile != null)
+
+	add_child(projectile)
+	allProjectiles.append(projectile)
+
+	projectile.launch(source, target, weapon)
+
+	return projectile
+
 func damageEntity(target : Entity, amount : int, attacker : Entity = null) -> void:
 	if not is_instance_valid(target) or amount <= 0:
 		return
@@ -72,6 +88,12 @@ func destroyUnit(unit : Unit) -> void:
 
 func destroyBuilding(building : Building):
 	building._on_destroyed()
+
+func destroyProjectile(projectile : Projectile) -> void:
+	assert(is_instance_valid(projectile))
+
+	allProjectiles.erase(projectile)
+	projectile.queue_free()
 
 func validBuildingSpot(pos : Vector2, size: Vector2i) -> bool:
 	var rect := Rect2(pos, Vector2(size))
@@ -100,8 +122,19 @@ func tick():
 	
 	var inp = p1.getInputs()
 	for command in inp.cmds:
+		
+		var refs : Array[Entity] = []
+		for id in command[2]:
+			refs.append(entities_by_id[id])
+		command[2] = refs
+		command[1] = (command[2][0].abilities[command[1]] as Ability)
+
 		issue_ability.callv(command)
+
 	for cancel in inp.cancels:
+
+		cancel[1] = entities_by_id[cancel[1]]
+		
 		cancel_order_at.callv(cancel)
 	
 	for unit in allUnits.duplicate():
@@ -111,6 +144,10 @@ func tick():
 	for building in allBuildings.duplicate():
 		if is_instance_valid(building) and building in allBuildings:
 			building.tick(self)
+
+	for projectile in allProjectiles.duplicate():
+		if is_instance_valid(projectile) and projectile in allProjectiles:
+			projectile.tick(self)
 
 func commandEntity(entity : Entity, ability : Ability, details : Dictionary, clear : bool):
 	if clear:
@@ -133,7 +170,8 @@ func commandEntity(entity : Entity, ability : Ability, details : Dictionary, cle
 		}
 	)
 
-func cancel_order_at(player: Player, building: Building, queue_idx: int) -> void:
+func cancel_order_at(pid : int, building: Building, queue_idx: int) -> void:
+	var player = getMyPlayer(pid)
 	if building == null or not is_instance_valid(building):
 		return
 	if player != null and building.team != player.team:
@@ -154,7 +192,8 @@ func cancel_order_at(player: Player, building: Building, queue_idx: int) -> void
 	if queue_idx == 0 or building.orderQueue.is_empty():
 		building.currentState = building.STATE.IDLE
 
-func issue_ability(player: Player, ability: Ability, entities: Array[Entity], details: Dictionary, clear = true) -> void:
+func issue_ability(pid: int, ability: Ability, entities: Array[Entity], details: Dictionary, clear = true) -> void:
+	var player = getMyPlayer(pid)
 	if ability == null:
 		return
 	

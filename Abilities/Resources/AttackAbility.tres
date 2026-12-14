@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="AttackAbility" format=3 uid="uid://dcnouleoqujpp"]
+
+[ext_resource type="Texture2D" uid="uid://da2eko02xjnjp" path="res://assets/icons/attackicon.png" id="1_g67ih"]
+[ext_resource type="Script" uid="uid://xrj5g1mtgg2i" path="res://Abilities/Scripts/Attack.gd" id="2_3020p"]
+
+[resource]
+script = ExtResource("2_3020p")
+icon = ExtResource("1_g67ih")
+name = &"Attack"
+metadata/_custom_type_script = "uid://xrj5g1mtgg2i"

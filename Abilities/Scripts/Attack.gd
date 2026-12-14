@@ -3,15 +3,11 @@ class_name AttackAbility extends Ability
 
 enum PHASE { TO_TARGET, ATTACKING }
 
-@export var damage := 2
-@export var attack_range := 32.0
-@export var attack_cooldown := 30
-
 const REPATH_DISTANCE_SQ := 256.0
 
 
 func canExecute(unit : Entity, world : World) -> bool:
-	return unit is Unit
+	return unit is Unit and not (unit as Unit).weapons.is_empty()
 
 
 func queue(entity : Entity, world : World, details : Dictionary) -> void:
@@ -26,11 +22,17 @@ func start(unit : Entity, world : World, details : Dictionary) -> void:
 	details.attack_timer = 0
 	details.path_failed = false
 
+	assert(attacker.weapon_cooldowns.size() == attacker.weapons.size())
+
 	if not _is_valid_target(target, attacker, world):
 		details.path_failed = true
 		return
 
-	if _is_in_range(attacker, target):
+	if _get_weapon_indices(attacker, target).is_empty():
+		details.path_failed = true
+		return
+
+	if _is_in_range(attacker, target, _get_weapon_indices(attacker, target)):
 		details.phase = PHASE.ATTACKING
 	else:
 		details.phase = PHASE.TO_TARGET
@@ -48,9 +50,14 @@ func tick(unit : Entity, world : World, details : Dictionary) -> bool:
 	if not _is_valid_target(target, attacker, world):
 		return true
 
+	var weapon_indices := _get_weapon_indices(attacker, target)
+
+	if weapon_indices.is_empty():
+		return true
+
 	match details.phase:
 		PHASE.TO_TARGET:
-			if _is_in_range(attacker, target):
+			if _is_in_range(attacker, target, weapon_indices):
 				details.phase = PHASE.ATTACKING
 				details.vel = Vector2.ZERO
 				return false
@@ -58,35 +65,64 @@ func tick(unit : Entity, world : World, details : Dictionary) -> bool:
 			if not attacker.playAnim("run"):
 				attacker.playAnim("idle")
 
-			if attacker.global_position.distance_squared_to(details.path_target_pos) < 0.0001:
-				pass
-
 			if target.global_position.distance_squared_to(details.path_target_pos) > REPATH_DISTANCE_SQ:
 				if not _set_path(attacker, world, details, target):
 					return true
 
 			if MoveAbility.moveStep(attacker, world, details):
-				if _is_in_range(attacker, target):
+				if _is_in_range(attacker, target, weapon_indices):
 					details.phase = PHASE.ATTACKING
 					details.vel = Vector2.ZERO
 				elif not _set_path(attacker, world, details, target):
 					return true
 
 		PHASE.ATTACKING:
-			attacker.playAnim("attack")
-			if not _is_in_range(attacker, target):
+			if not _is_in_range(attacker, target, weapon_indices):
 				details.phase = PHASE.TO_TARGET
 				if not _set_path(attacker, world, details, target):
 					return true
 				return false
 
-			details.attack_timer += 1
+			attacker.playAnim("attack")
 
-			if details.attack_timer >= maxi(attack_cooldown, 1):
-				details.attack_timer = 0
-				world.damageEntity(target, damage, attacker)
-	
+			for i in weapon_indices:
+				var weapon := attacker.weapons[i]
+
+				if _distance_to_target(attacker, target) > weapon.attack_range:
+					continue
+
+				if attacker.weapon_cooldowns[i] > 0:
+					continue
+
+				attacker.weapon_cooldowns[i] = maxi(weapon.cooldown_ticks, 1)
+				weapon.effect.execute(attacker, target, weapon, world)
+
+				if not _is_valid_target(target, attacker, world):
+					return true
+
 	return false
+
+
+func _get_weapon_indices(unit : Unit, target : Entity) -> Array[int]:
+	var result : Array[int] = []
+
+	for i in range(unit.weapons.size()):
+		var weapon := unit.weapons[i]
+		assert(weapon != null)
+
+		if weapon.canTarget(target):
+			result.append(i)
+
+	return result
+
+
+func _get_max_range(unit : Unit, weapon_indices : Array[int]) -> float:
+	var result := 0.0
+
+	for i in weapon_indices:
+		result = maxf(result, unit.weapons[i].attack_range)
+
+	return result
 
 
 func _is_valid_target(target : Entity, attacker : Unit, world : World) -> bool:
@@ -102,28 +138,37 @@ func _is_valid_target(target : Entity, attacker : Unit, world : World) -> bool:
 	return false
 
 
-func _is_in_range(attacker : Unit, target : Entity) -> bool:
-	var distance: float
-
+func _distance_to_target(attacker : Unit, target : Entity) -> float:
 	if target is Unit:
 		var other := target as Unit
-		distance = attacker.global_position.distance_to(other.global_position)
-		distance -= attacker.radius + other.radius
-	else:
-		var building := target as Building
-		var rect := Rect2(building.global_position, Vector2(building.size))
-		var closest := attacker.global_position.clamp(rect.position, rect.end)
-		distance = attacker.global_position.distance_to(closest) - attacker.radius
+		return attacker.global_position.distance_to(other.global_position) - attacker.radius - other.radius
 
-	return distance <= attack_range
+	var building := target as Building
+	var rect := Rect2(building.global_position, Vector2(building.size))
+	var closest := attacker.global_position.clamp(rect.position, rect.end)
+
+	return attacker.global_position.distance_to(closest) - attacker.radius
+
+
+func _is_in_range(attacker : Unit, target : Entity, weapon_indices : Array[int]) -> bool:
+	var distance := _distance_to_target(attacker, target)
+
+	for i in weapon_indices:
+		if distance <= attacker.weapons[i].attack_range:
+			return true
+
+	return false
 
 
 func _set_path(attacker : Unit, world : World, details : Dictionary, target : Entity) -> bool:
-	var target_pos := _get_approach_position(attacker, target)
+	var weapon_indices := _get_weapon_indices(attacker, target)
+	var attack_range := _get_max_range(attacker, weapon_indices)
+	var target_pos := _get_approach_position(attacker, target, attack_range)
+
 	var info := MoveAbility.pathfind(attacker, world, target_pos)
 	var path : PackedVector2Array = info.path
 
-	if path.is_empty() and not _is_in_range(attacker, target):
+	if path.is_empty() and not _is_in_range(attacker, target, weapon_indices):
 		push_error("AttackAbility: No navigation path to target.")
 		return false
 
@@ -135,7 +180,7 @@ func _set_path(attacker : Unit, world : World, details : Dictionary, target : En
 	return true
 
 
-func _get_approach_position(unit : Unit, target : Entity) -> Vector2:
+func _get_approach_position(unit : Unit, target : Entity, attack_range : float) -> Vector2:
 	var stand_off := unit.radius + maxf(0.0, attack_range - 24.0)
 
 	if target is Unit:
@@ -182,5 +227,6 @@ func requiredPrompt(unit : Entity, world : World) -> PROMPTS:
 func cancel(unit : Entity, world : World) -> void:
 	pass
 
-func wrapup(entity: Entity, world: World, details: Dictionary) -> void:
+
+func wrapup(entity : Entity, world : World, details : Dictionary) -> void:
 	(entity as Unit).playAnim("idle")

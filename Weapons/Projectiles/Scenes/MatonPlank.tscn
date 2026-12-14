@@ -1,0 +1,15 @@
+[gd_scene format=3 uid="uid://e45kuitrlp8l"]
+
+[ext_resource type="Script" uid="uid://coxgdnl01om2p" path="res://Weapons/Projectiles/Scripts/Projectile.gd" id="1_qdufw"]
+[ext_resource type="Texture2D" uid="uid://bik3bn5lmq3we" path="res://assets/icons/board.png" id="2_bjy2r"]
+[ext_resource type="Resource" uid="uid://t0qjn5pify7w" path="res://Weapons/Effects/Resources/DirectDamageEffect.tres" id="2_y3svq"]
+
+[node name="MatonPlank" type="Node2D" unique_id=1745020326]
+script = ExtResource("1_qdufw")
+impact_effect = ExtResource("2_y3svq")
+metadata/_custom_type_script = "uid://coxgdnl01om2p"
+
+[node name="Board" type="Sprite2D" parent="." unique_id=325621843]
+position = Vector2(1.0000001, -4.7683716e-07)
+rotation = 1.5655298
+texture = ExtResource("2_bjy2r")

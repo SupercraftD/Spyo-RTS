@@ -1,0 +1,11 @@
+[gd_scene format=3 uid="uid://c18shjtioue0n"]
+
+[ext_resource type="Script" uid="uid://3d3r4v4kfs52" path="res://assets/effects/ghostAndDie.gd" id="1_xy1aq"]
+[ext_resource type="Texture2D" uid="uid://bpmlw7xbnr4cl" path="res://assets/effects/matorpoundimpact.png" id="2_ekrhg"]
+
+[node name="MatorPoundVisual" type="Node2D" unique_id=679283411]
+script = ExtResource("1_xy1aq")
+
+[node name="Matorpoundimpact" type="Sprite2D" parent="." unique_id=760043674]
+modulate = Color(1, 1, 1, 0.4745098)
+texture = ExtResource("2_ekrhg")

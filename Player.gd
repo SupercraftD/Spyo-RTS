@@ -127,7 +127,7 @@ func getInputs() -> Dictionary:
 			var first := selectedUnits[0]
 			var ma = first.abilities.find_custom(func(x):return x.takesRightClick)
 			if ma != -1:
-				pendingCommands.append([self, first.abilities[ma], selectedUnits, {targetPos = get_global_mouse_position()}, false if Input.is_action_pressed("chain_commands") else first.abilities[ma].defaultClear])
+				pendingCommands.append([team, first.abilities[ma], selectedUnits, {targetPos = get_global_mouse_position()}, false if Input.is_action_pressed("chain_commands") else first.abilities[ma].defaultClear])
 	
 	if pending_building != null:
 		pending_building.global_position = get_global_mouse_position() - pending_building.size/2.0
@@ -188,9 +188,26 @@ func getInputs() -> Dictionary:
 		cancel_pending_ability()
 	
 	var cmdlist : Array[Array] = pendingCommands.duplicate(true)
+	
+	for i in cmdlist:
+		
+		var abilityidx = i[2][0].abilities.find(i[1])
+		i[1] = abilityidx
+		
+		var ids = []
+		for unit in i[2]:
+			ids.append(unit.sim_id)
+		i[2] = ids
+		
+		
 	pendingCommands = []
 	
 	var cancellist : Array[Array] = pendingCancels.duplicate(true)
+	
+	for i in cancellist:
+		i[1] = i[1].sim_id
+	pendingCommands = []
+	
 	pendingCancels = []
 	
 	return {
@@ -212,7 +229,7 @@ func _on_ui_ability_selected(ability: Ability) -> void:
 
 	if prompt_type == Ability.PROMPTS.NONE:
 		pending_ability = null
-		pendingCommands.append([self, ability, selectedUnits, {}, false if Input.is_action_pressed("chain_commands") else ability.defaultClear])
+		pendingCommands.append([team, ability, selectedUnits, {}, false if Input.is_action_pressed("chain_commands") else ability.defaultClear])
 	elif prompt_type == Ability.PROMPTS.POSITION:
 		Input.set_default_cursor_shape(Input.CURSOR_POINTING_HAND)
 		pending_ability = ability
@@ -237,7 +254,7 @@ func handle_world_click(world_pos: Vector2) -> void:
 		if pending_building != null:
 			pending_building.queue_free()
 		pending_building = null
-	pendingCommands.append([self, ability, selectedUnits, { "targetPos": world_pos }, false if Input.is_action_pressed("chain_commands") else ability.defaultClear])
+	pendingCommands.append([team, ability, selectedUnits, { "targetPos": world_pos }, false if Input.is_action_pressed("chain_commands") else ability.defaultClear])
 	justClickedAbility = true
 
 func cancel_pending_ability() -> void:
@@ -252,4 +269,4 @@ func cancel_pending_ability() -> void:
 func _on_ui_production_cancel_requested(building: Building, queue_index: int) -> void:
 	if building == null or not is_instance_valid(building) or world == null:
 		return
-	pendingCancels.append([self, building, queue_index])
+	pendingCancels.append([team, building, queue_index])

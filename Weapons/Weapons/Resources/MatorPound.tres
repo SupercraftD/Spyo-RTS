@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="Weapon" format=3 uid="uid://ckyrdwy0ewi7r"]
+
+[ext_resource type="Script" uid="uid://dfebh4vbxr6rk" path="res://Weapons/Weapons/Scripts/Weapon.gd" id="1_baqr8"]
+[ext_resource type="Resource" uid="uid://nxc42teotd40" path="res://Weapons/Effects/Resources/MatorPoundEffect.tres" id="1_l4aj2"]
+
+[resource]
+script = ExtResource("1_baqr8")
+damage = 16
+cooldown_ticks = 90
+effect = ExtResource("1_l4aj2")
+metadata/_custom_type_script = "uid://dfebh4vbxr6rk"

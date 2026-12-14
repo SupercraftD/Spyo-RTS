@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="AreaDamageEffect" format=3 uid="uid://nxc42teotd40"]
+
+[ext_resource type="Script" uid="uid://cug88c2xaf1vv" path="res://Weapons/Effects/Scripts/AreaDamage.gd" id="1_15sy6"]
+[ext_resource type="PackedScene" uid="uid://c18shjtioue0n" path="res://assets/effects/mator_pound_visual.tscn" id="2_0gcpa"]
+
+[resource]
+script = ExtResource("1_15sy6")
+visualImpactEffect = ExtResource("2_0gcpa")
+metadata/_custom_type_script = "uid://cug88c2xaf1vv"

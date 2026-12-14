@@ -103,6 +103,9 @@ func tick(entity : Entity, world : World, details : Dictionary):
 	
 	var unit : Unit = entity as Unit
 	
+	if not unit.playAnim("run"):
+		unit.playAnim("idle")
+	
 	return moveStep(unit, world, details)
 
 

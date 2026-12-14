@@ -64,8 +64,15 @@ var team := 1
 @export var unitName : StringName
 @export var icon : Texture2D
 
+@export var weapons: Array[Weapon] = []
+var weapon_cooldowns: Array[int] = []
+
 func spawn():
 	hp = maxhp
+	weapon_cooldowns.clear()
+
+	for weapon in weapons:
+		weapon_cooldowns.append(0)
 
 func _ready():
 	spawn()
@@ -89,6 +96,9 @@ func tick(world : World):
 	if currentState == STATE.IDLE and orderQueue.size()>0:
 		execute(orderQueue[0].idx, world, orderQueue[0].details)
 	
+	for i in range(weapon_cooldowns.size()):
+		weapon_cooldowns[i] = maxi(0, weapon_cooldowns[i] - 1)
+
 func die():
 	if is_instance_valid(health_bar):
 		health_bar.queue_free()

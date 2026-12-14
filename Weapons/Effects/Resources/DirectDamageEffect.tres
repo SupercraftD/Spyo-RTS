@@ -1,0 +1,7 @@
+[gd_resource type="Resource" script_class="DirectDamageEffect" format=3 uid="uid://t0qjn5pify7w"]
+
+[ext_resource type="Script" uid="uid://v8qsmi53js8e" path="res://Weapons/Effects/Scripts/DirectDamage.gd" id="1_v6bkb"]
+
+[resource]
+script = ExtResource("1_v6bkb")
+metadata/_custom_type_script = "uid://v8qsmi53js8e"

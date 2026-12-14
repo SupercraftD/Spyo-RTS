@@ -42,6 +42,5 @@ func _issue_rally_move(unit: Unit, world: World, rally_pos: Vector2) -> void:
 		return
 
 	var move_ability: Ability = unit.abilities[move_idx]
-	var owner := world.getMyPlayer(unit.team) # or a team lookup helper once multiple players exist
 	var targets: Array[Entity] = [unit]
-	world.issue_ability(owner, move_ability, targets, { "targetPos": rally_pos }, true)
+	world.issue_ability(unit.team, move_ability, targets, { "targetPos": rally_pos }, true)
