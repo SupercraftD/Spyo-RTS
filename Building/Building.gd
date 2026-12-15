@@ -20,11 +20,11 @@ func construct(world : World) -> void:
 
 	finished = false
 	construction_progress = 0
-	modulate = Color.BLACK
+	self_modulate = Color.BLACK
 	hp = 1
 
 	_create_construction_bar()
-
+	
 
 func _create_construction_bar() -> void:
 	var bar_width := minf(maxf(float(size.x) - 8.0, 48.0), 120.0)
@@ -80,7 +80,7 @@ func advance_construction() -> void:
 
 func finish() -> void:
 	finished = true
-	modulate = Color.WHITE
+	self_modulate = Color.WHITE
 	hp = maxhp
 
 	if is_instance_valid(construction_bar):
@@ -91,4 +91,3 @@ func finish() -> void:
 
 func _on_destroyed() -> void:
 	destroyed.emit(self)
-	die()

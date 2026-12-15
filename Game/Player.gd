@@ -1,0 +1,287 @@
+class_name Player extends Node2D
+
+@export var world: World
+@export var ui: UI
+
+var team := 1
+
+var spyleons = 5000
+
+class MovePing:
+	var pos: Vector2
+	var age: float = 0.0
+	var duration: float = 0.35
+	func _init(p: Vector2) -> void:
+		pos = p
+
+class SelectionOverlay extends Node2D:
+	var player: Player
+	func _draw() -> void:
+		if player == null:
+			return
+			
+		var color := Color(0.919, 0.95, 0.371, 0.9)
+		# Ring around each selected unit
+		for u in player.selectedUnits:
+			if is_instance_valid(u):
+				
+				if u is Building:
+					var rect := Rect2(u.global_position,u.size)
+					var local_rect := Rect2(to_local(rect.position), rect.size)
+					draw_rect(local_rect, color, false, 2.0, true)
+				else:
+					var local_pos := to_local(u.global_position)
+					var r := float(u.radius)  + 4.0
+					draw_arc(local_pos, r, 0.0, TAU, 32, color, 2.0, true)
+
+			
+		# Expanding + fading right-click pings
+		for ping in player._move_pings:
+			var t := clampf(ping.age / ping.duration, 0.0, 1.0)
+			var alpha := 1.0 - t
+			var center := to_local(ping.pos)
+			var outer_r := lerpf(4.0, 22.0, t)
+			draw_circle(center, lerpf(3.0, 6.0, 1.0 - t * 0.5), Color(0.844, 0.95, 0.379, alpha * 0.85))
+			draw_arc(center, outer_r, 0.0, TAU, 28, Color(0.844, 0.95, 0.379, alpha), 2.0, true)
+
+@export var ui_panel: Control
+
+func _is_over_panel(panel: Control) -> bool:
+	if panel == null or not panel.is_visible_in_tree():
+		return false
+	var mouse_pos := get_viewport().get_mouse_position()
+	return panel.get_global_rect().has_point(mouse_pos)
+
+var selectedUnits : Array[Entity] = []
+
+var lmbDown = false
+var lmbCorner = Vector2(-1,-1)
+var dragPanel : Panel = Panel.new()
+
+var _overlay : SelectionOverlay = SelectionOverlay.new()
+var _move_pings : Array[MovePing] = []
+
+var justClickedAbility = false
+
+var pendingCommands : Array[Array] = []
+var pendingCancels: Array[Array] = []
+
+func _init(pTeam : int, pUiPanel : Panel, pWorld : World, pUi : UI):
+	team = pTeam
+	ui_panel = pUiPanel
+	world = pWorld
+	ui = pUi
+
+func _ready():
+	
+	add_to_group("network_sync")
+	
+	dragPanel.top_level = true
+	dragPanel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	dragPanel.visible = false
+
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.844, 0.95, 0.379, 0.2) # translucent green fill
+	style.border_color = Color(0.844, 0.95, 0.379, 0.85) # crisp green border
+	style.set_border_width_all(2)
+	dragPanel.add_theme_stylebox_override("panel", style)
+
+	add_child(dragPanel)
+	
+	_overlay.top_level = true
+	_overlay.z_index = 10
+	_overlay.player = self
+	add_child(_overlay)
+	
+	if ui != null:
+		ui.ability_selected.connect(_on_ui_ability_selected)
+		ui.production_cancel_requested.connect(_on_ui_production_cancel_requested)
+	
+func _process(_delta: float):
+	if lmbDown:
+		var curr := get_global_mouse_position()
+		var top_left := Vector2(minf(lmbCorner.x, curr.x), minf(lmbCorner.y, curr.y))
+		var box_size := (curr - lmbCorner).abs()
+		dragPanel.global_position = top_left
+		dragPanel.size = box_size
+		dragPanel.visible = true
+	else:
+		dragPanel.visible = false
+	
+	var any_ping := false
+	for i in range(_move_pings.size() - 1, -1, -1):
+		_move_pings[i].age += _delta
+		if _move_pings[i].age >= _move_pings[i].duration:
+			_move_pings.remove_at(i)
+		else:
+			any_ping = true
+
+	if not selectedUnits.is_empty() or any_ping:
+		_overlay.queue_redraw()
+	elif _overlay.is_inside_tree():
+		_overlay.queue_redraw()
+
+func _get_local_input() -> Dictionary:
+	var inputs = {}
+	if Input.is_action_just_pressed("right_click"):
+		if not _is_over_panel(ui_panel) and selectedUnits.size()>0:
+			inputs.rmb = get_global_mouse_position()
+			_move_pings.append(MovePing.new(get_global_mouse_position()))
+			
+			var first := selectedUnits[0]
+			var ma = first.abilities.find_custom(func(x):return x.takesRightClick)
+			if ma != -1:
+				pendingCommands.append([team, first.abilities[ma], selectedUnits, {targetPos = get_global_mouse_position()}, false if Input.is_action_pressed("chain_commands") else first.abilities[ma].defaultClear])
+	
+	if pending_building != null:
+		pending_building.global_position = get_global_mouse_position() - pending_building.size/2.0
+		if world.validBuildingSpot(pending_building.global_position, pending_building.size):
+			pending_building.modulate = Color.GREEN 
+		else:
+			pending_building.modulate = Color.RED
+	
+	if Input.is_action_just_pressed("left_click"):
+		
+		if pending_building == null:
+			handle_world_click(get_global_mouse_position())
+			
+			if not _is_over_panel(ui_panel):
+				lmbDown = true
+				lmbCorner = get_global_mouse_position()
+		elif world.validBuildingSpot(pending_building.global_position, pending_building.size):
+			handle_world_click(pending_building.global_position)
+			lmbDown = true
+			lmbCorner = get_global_mouse_position()
+	if not Input.is_action_pressed("left_click"):
+		if lmbDown:
+			
+			if not justClickedAbility:
+				var box = [lmbCorner.x, lmbCorner.y, get_global_mouse_position().x, get_global_mouse_position().y]
+				var min_x := minf(box[0], box[2])
+				var max_x := maxf(box[0], box[2])
+				var min_y := minf(box[1], box[3])
+				var max_y := maxf(box[1], box[3])
+
+				var selected: Array[Entity] = []
+				for u in world.allUnits:
+					if u.team != team: continue
+					var p: Vector2 = u.global_position
+					var r: float = u.radius
+					var closest := Vector2(
+						clampf(p.x, min_x, max_x),
+						clampf(p.y, min_y, max_y)
+					)
+					if p.distance_squared_to(closest) <= r * r:
+						selected.append(u)
+						
+				var sel_rect := Rect2(Vector2(min_x, min_y), Vector2(max_x - min_x, max_y - min_y))
+				for b in world.allBuildings:
+					if b.team != team: continue
+					var b_size := Vector2(b.size)
+					var b_rect := Rect2(b.global_position, b_size)
+					if sel_rect.intersects(b_rect):
+						selected.append(b)
+				selectedUnits = selected
+				
+				cancel_pending_ability()
+			else:
+				justClickedAbility = false
+		lmbDown = false
+	
+	if Input.is_action_just_pressed("esc"):
+		cancel_pending_ability()
+	
+	var cmdlist : Array[Array] = pendingCommands.duplicate(true)
+	
+	for i in cmdlist:
+		
+		var abilityidx = i[2][0].abilities.find(i[1])
+		i[1] = abilityidx
+		
+		var ids = []
+		for unit in i[2]:
+			ids.append(unit.sim_id)
+		i[2] = ids
+		
+		
+	pendingCommands = []
+	
+	var cancellist : Array[Array] = pendingCancels.duplicate(true)
+	
+	for i in cancellist:
+		i[1] = i[1].sim_id
+	pendingCommands = []
+	
+	pendingCancels = []
+	
+	return {
+		"cmds": cmdlist,
+		"cancels":cancellist
+	}
+
+func _network_process(input: Dictionary) -> void:
+	#print(input)
+	world.runPlayerCmds(input)
+
+
+var pending_ability: Ability = null
+var pending_building : Building = null
+
+func _on_ui_ability_selected(ability: Ability) -> void:
+	if ability == null or selectedUnits.is_empty() or world == null:
+		return
+	
+	cancel_pending_ability()
+	
+	var first := selectedUnits[0]
+	var prompt_type = ability.requiredPrompt(first, world)
+
+	if prompt_type == Ability.PROMPTS.NONE:
+		pending_ability = null
+		pendingCommands.append([team, ability, selectedUnits, {}, false if Input.is_action_pressed("chain_commands") else ability.defaultClear])
+	elif prompt_type == Ability.PROMPTS.POSITION:
+		Input.set_default_cursor_shape(Input.CURSOR_POINTING_HAND)
+		pending_ability = ability
+	elif prompt_type == Ability.PROMPTS.BUILDING:
+		Input.set_default_cursor_shape(Input.CURSOR_POINTING_HAND)
+		pending_ability = ability
+		pending_building = Registry.getPackedScene(ability.buildingScene).instantiate()
+		add_child(pending_building)
+
+func handle_world_click(world_pos: Vector2) -> void:
+	if pending_ability == null or world == null:
+		return
+	_move_pings.append(MovePing.new(get_global_mouse_position()))
+	
+	
+	var ability := pending_ability
+	
+	if not Input.is_action_pressed("chain_commands"):
+		Input.set_default_cursor_shape(Input.CURSOR_ARROW)
+		pending_ability = null
+	
+		if pending_building != null:
+			pending_building.queue_free()
+		pending_building = null
+	pendingCommands.append([team, ability, selectedUnits, { "targetPos": world_pos }, false if Input.is_action_pressed("chain_commands") else ability.defaultClear])
+	justClickedAbility = true
+
+func cancel_pending_ability() -> void:
+	pending_ability = null
+
+	if is_instance_valid(pending_building):
+		pending_building.queue_free()
+
+	pending_building = null
+	Input.set_default_cursor_shape(Input.CURSOR_ARROW)
+
+func _on_ui_production_cancel_requested(building: Building, queue_index: int) -> void:
+	if building == null or not is_instance_valid(building) or world == null:
+		return
+	pendingCancels.append([team, building, queue_index])
+
+func _predict_remote_input(previous_input: Dictionary,ticks_since_real_input: int) -> Dictionary:
+	return {
+		"cmds": [],
+		"cancels": []
+	}

@@ -3,21 +3,29 @@ class_name Projectile extends Node2D
 @export var speed := 8.0
 @export var impact_effect: WeaponEffect
 
+var sim_id: int = -1
+
+var source_id: int = -1
+var target_id: int = -1
+var weapon_idx: int =-1
+
 var source: Entity
 var target: Entity
 var weapon: Weapon
 
+func _network_spawn(data: Dictionary) -> void:
+	add_to_group("network_sync")
 
-func launch(source_entity : Entity, target_entity : Entity, weapon_data : Weapon) -> void:
-	assert(source_entity != null and is_instance_valid(source_entity))
-	assert(target_entity != null and is_instance_valid(target_entity))
-	assert(weapon_data != null)
-	assert(speed > 0.0)
-	assert(impact_effect != null)
+	sim_id = data.sim_id
+	source_id = data.source
+	target_id = data.target
+	weapon_idx = data.weapon
 
-	source = source_entity
-	target = target_entity
-	weapon = weapon_data
+	source = null
+	target = null
+	weapon = null
+
+func launch() -> void:
 
 	global_position = source.global_position
 

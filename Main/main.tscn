@@ -1,0 +1,56 @@
+[gd_scene format=3 uid="uid://bbb5smu1hvcvq"]
+
+[ext_resource type="Script" uid="uid://b3ddc442n3m3q" path="res://Main/main.gd" id="1_h2yge"]
+[ext_resource type="Script" uid="uid://cy006uvidc4y" path="res://addons/tube/tube_client.gd" id="1_ig7tw"]
+[ext_resource type="Resource" uid="uid://cdvdwmgnm18bp" path="res://Main/TubeContext.tres" id="2_0xm2m"]
+
+[node name="Main" type="Control" unique_id=87133297]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_h2yge")
+
+[node name="TubeClient" type="Node" parent="." unique_id=1527973595]
+script = ExtResource("1_ig7tw")
+context = ExtResource("2_0xm2m")
+metadata/_custom_type_script = "uid://cy006uvidc4y"
+
+[node name="Menu" type="Control" parent="." unique_id=356139862]
+anchors_preset = 0
+offset_right = 40.0
+offset_bottom = 40.0
+
+[node name="Create" type="Button" parent="Menu" unique_id=1289489790]
+layout_mode = 0
+offset_left = 312.0
+offset_top = 286.0
+offset_right = 416.0
+offset_bottom = 335.0
+text = "Create"
+
+[node name="Session" type="LineEdit" parent="Menu" unique_id=965094332]
+layout_mode = 0
+offset_left = 440.0
+offset_top = 295.0
+offset_right = 616.0
+offset_bottom = 330.0
+
+[node name="Join" type="Button" parent="Menu" unique_id=928871752]
+layout_mode = 0
+offset_left = 651.0
+offset_top = 295.0
+offset_right = 757.0
+offset_bottom = 348.0
+text = "Join"
+
+[node name="Label" type="Label" parent="Menu" unique_id=2075811316]
+layout_mode = 0
+offset_left = 340.0
+offset_top = 217.0
+offset_right = 725.0
+offset_bottom = 270.0
+
+[node name="GameContainer" type="Node2D" parent="." unique_id=740484868]
