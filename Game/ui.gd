@@ -220,7 +220,7 @@ func _get_selected_producer(current: Array[Entity]) -> Building:
 	if not is_instance_valid(ent) or not (ent is Building):
 		return null
 	var b := ent as Building
-	if not b.isProducer:
+	if not b.isProducer or not b.finished:
 		return null
 	return b
 

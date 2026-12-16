@@ -14,3 +14,13 @@ func playAnim(animation) -> bool:
 		anim.play(animation)
 		return true
 	return false
+
+func _save_state() -> Dictionary:
+	var state := super._save_state()
+	state.carried_spyleons = carried_spyleons
+	return state
+
+
+func _load_state(state: Dictionary) -> void:
+	super._load_state(state)
+	carried_spyleons = state.carried_spyleons

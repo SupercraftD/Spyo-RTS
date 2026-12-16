@@ -1,6 +1,5 @@
 @abstract class_name TrainUnitAbility extends ProduceAbility
 
-const SPAWN_COUNTER_META := &"train_unit_spawn_counter"
 
 func spawnUnit(unitScene: PackedScene, building: Building, world: World, unitRadius: float) -> Unit:
 	if unitScene == null or building == null or world == null:
@@ -29,8 +28,8 @@ func _get_spawn_pos(building: Building, unit_radius: float) -> Vector2:
 	return base
 
 func _take_building_spawn_counter(building: Building) -> int:
-	var current := int(building.get_meta(SPAWN_COUNTER_META, 0))
-	building.set_meta(SPAWN_COUNTER_META, current + 1)
+	var current := building.train_unit_spawn_counter
+	building.train_unit_spawn_counter += 1
 	return current
 
 func _issue_rally_move(unit: Unit, world: World, rally_pos: Vector2) -> void:

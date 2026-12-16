@@ -31,6 +31,9 @@ func launch() -> void:
 
 
 func tick(world : World) -> void:
+	
+	resolve_references(world)
+	
 	if not _is_valid_target(world):
 		_despawn(world)
 		return
@@ -92,3 +95,27 @@ func _despawn(world : World) -> void:
 		return
 
 	world.destroyProjectile(self)
+
+func _save_state() -> Dictionary:
+	return {
+		"global_position": global_position,
+		"rotation": rotation
+	}
+
+
+func _load_state(state: Dictionary) -> void:
+	global_position = state.global_position
+	rotation = state.rotation
+
+func resolve_references(world: World) -> void:
+	var resolved_source := world.entities_by_id.get(source_id) as Entity
+	var resolved_target := world.entities_by_id.get(target_id) as Entity
+
+	if resolved_source != null:
+		source = resolved_source
+
+	if resolved_target != null:
+		target = resolved_target
+
+	if is_instance_valid(source) and weapon_idx >= 0 and weapon_idx < source.weapons.size():
+		weapon = source.weapons[weapon_idx]

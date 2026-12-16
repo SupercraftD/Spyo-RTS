@@ -111,3 +111,132 @@ func tick(world : World):
 func _network_despawn():
 	if is_instance_valid(health_bar):
 		health_bar.queue_free()
+
+
+const ENTITY_REF_KEY := "__rts_entity_ref_id"
+
+func _save_state() -> Dictionary:
+	return {
+		"global_position": global_position,
+		"global_rotation": global_rotation,
+		"hp": hp,
+		"team": team,
+		"current_ability": currentAbility,
+		"current_state": currentState,
+		"order_queue": _serialize_rollback_value(orderQueue),
+		"weapon_cooldowns": weapon_cooldowns.duplicate()
+	}
+
+
+func _load_state(state: Dictionary) -> void:
+	global_position = state.global_position
+	global_rotation = state.global_rotation
+	hp = state.hp
+	team = state.team
+	currentAbility = state.current_ability
+	currentState = state.current_state
+
+	orderQueue = _deserialize_rollback_value(state.order_queue)
+	weapon_cooldowns = state.weapon_cooldowns.duplicate()
+
+	# currentAbilityDetails aliases the first order's details.
+	# Re-establish that relationship after restoring the queue.
+	if currentState == STATE.ACTING:
+		assert(not orderQueue.is_empty(), "Acting entity has no queued order.")
+		currentAbilityDetails = orderQueue[0].details
+	else:
+		currentAbilityDetails = {}
+
+func _serialize_rollback_value(value: Variant) -> Variant:
+	# Entity references become tagged simulation IDs.
+	if value is Entity:
+		assert(is_instance_valid(value))
+		assert(value.sim_id >= 0)
+
+		return {
+			ENTITY_REF_KEY: value.sim_id
+		}
+
+	# Dictionaries must be recursively copied.
+	if value is Dictionary:
+		var result: Dictionary = {}
+
+		for key in value:
+			result[key] = _serialize_rollback_value(value[key])
+
+		return result
+
+	# Arrays must also be recursively copied.
+	if value is Array:
+		var result: Array = []
+
+		for item in value:
+			result.append(_serialize_rollback_value(item))
+
+		return result
+
+	# Navigation paths are PackedVector2Arrays.
+	if value is PackedVector2Array:
+		return value.duplicate()
+
+	# Other Objects/Resources are not supported in order details.
+	if value is Object:
+		push_error(
+			"Unsupported Object in rollback state: %s" % value.get_class()
+		)
+		assert(false, "Convert this reference into a stable identifier.")
+		return null
+
+	# Primitive values and built-in value types can be retained.
+	return value
+
+
+func _deserialize_rollback_value(value: Variant) -> Variant:
+	if value is Dictionary:
+		# Recognize our tagged Entity references.
+		if value.size() == 1 and value.has(ENTITY_REF_KEY):
+			var entity_id: int = value[ENTITY_REF_KEY]
+			var world := _get_world()
+
+			assert(world != null, "Could not find World while restoring Entity reference.")
+
+			var entity := world.entities_by_id.get(entity_id) as Entity
+
+			assert(
+				is_instance_valid(entity),
+				"Could not resolve Entity reference with sim_id %d." % entity_id
+			)
+
+			return entity
+
+		var result: Dictionary = {}
+
+		for key in value:
+			result[key] = _deserialize_rollback_value(value[key])
+
+		return result
+
+	if value is Array:
+		var result: Array = []
+
+		for item in value:
+			result.append(_deserialize_rollback_value(item))
+
+		return result
+
+	if value is PackedVector2Array:
+		return value.duplicate()
+
+	return value
+
+
+func _get_world() -> World:
+	var current: Node = self
+
+	while current != null:
+		if current is World:
+			return current as World
+
+		current = current.get_parent()
+
+	return null

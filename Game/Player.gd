@@ -285,3 +285,11 @@ func _predict_remote_input(previous_input: Dictionary,ticks_since_real_input: in
 		"cmds": [],
 		"cancels": []
 	}
+func _save_state() -> Dictionary:
+	return {
+		"spyleons": spyleons
+	}
+
+
+func _load_state(state: Dictionary) -> void:
+	spyleons = state.spyleons

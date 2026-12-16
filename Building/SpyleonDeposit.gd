@@ -137,3 +137,15 @@ func _count_nearby_miners( pt: Vector2, world: World, exclude_unit: Unit = null)
 func _process(_delta):
 	if remaining_spyleons <= 0:
 		modulate = Color(0,0,0,0.5)
+
+func _save_state() -> Dictionary:
+	var state := super._save_state()
+	state.remaining_spyleons = remaining_spyleons
+	state.perimeter_points = _perimeter_points.duplicate()
+	return state
+
+func _load_state(state: Dictionary) -> void:
+	super._load_state(state)
+
+	remaining_spyleons = state.remaining_spyleons
+	_perimeter_points = state.perimeter_points.duplicate()

@@ -3,6 +3,7 @@
 @export var size : Vector2i = Vector2i(64,64)
 @export var rallyPoint : Vector2
 @export var isProducer := false
+var train_unit_spawn_counter: int = 0
 
 signal construction_started(building: Building)
 signal destroyed(building: Building)
@@ -91,3 +92,40 @@ func finish() -> void:
 
 func _on_destroyed() -> void:
 	destroyed.emit(self)
+
+func _save_state() -> Dictionary:
+	var state := super._save_state()
+	state.finished = finished
+	state.construction_progress = construction_progress
+	state.construction_time = construction_time
+	state.rallyPoint = rallyPoint
+	state.train_unit_spawn_counter = train_unit_spawn_counter
+	return state
+
+
+func _load_state(state: Dictionary) -> void:
+	super._load_state(state)
+
+	finished = state.finished
+	construction_progress = state.construction_progress
+	construction_time = state.construction_time
+	rallyPoint = state.rallyPoint
+	train_unit_spawn_counter = state.train_unit_spawn_counter
+	_sync_construction_bar()
+
+func _sync_construction_bar() -> void:
+	if finished:
+		if is_instance_valid(construction_bar):
+			construction_bar.queue_free()
+
+		construction_bar = null
+		return
+
+	if not is_instance_valid(construction_bar) or construction_bar.is_queued_for_deletion():
+		_create_construction_bar()
+
+	var bar_width := minf(maxf(float(size.x) - 8.0, 48.0), 120.0)
+
+	construction_bar.max_value = construction_time
+	construction_bar.value = construction_progress
+	construction_bar.global_position = global_position + Vector2((size.x - bar_width) / 2.0, -14.0)

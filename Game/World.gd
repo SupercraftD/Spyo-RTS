@@ -19,7 +19,7 @@ func spawn_unit(scene: PackedScene, pos: Vector2, team: int) -> Unit:
 	var eid := _next_sim_id
 	_next_sim_id += 1
 	
-	var unit = SyncManager.spawn(str(_next_sim_id),$Everything,scene,{
+	var unit = SyncManager.spawn(str(eid),$Everything,scene,{
 		global_position = pos,
 		team = team,
 		sim_id = eid
@@ -34,7 +34,7 @@ func spawn_building(scene: PackedScene, pos: Vector2, team: int, auto_construct:
 	var eid := _next_sim_id
 	_next_sim_id += 1
 	
-	var building = SyncManager.spawn(str(_next_sim_id),$Everything,scene, {
+	var building = SyncManager.spawn(str(eid),$Everything,scene, {
 		global_position = pos,
 		team = team,
 		sim_id = eid,
@@ -51,7 +51,7 @@ func spawn_projectile(scene: PackedScene, source: Entity, target: Entity, weapon
 	var eid := _next_sim_id
 	_next_sim_id += 1
 	
-	var projectile = SyncManager.spawn("pewpew",$Everything, scene,{
+	var projectile = SyncManager.spawn(str(eid),$Everything, scene,{
 		sim_id = eid,
 		source = source.sim_id,
 		target = target.sim_id,
@@ -368,6 +368,8 @@ func _ready():
 		add_child(p2)
 	
 	SyncManager.sync_started.connect(setupBuildings, CONNECT_ONE_SHOT)
+	SyncManager.sync_stopped.connect(_on_sync_stopped)
+	
 	SyncManager.scene_spawned.connect(_on_scene_spawned)
 	SyncManager.scene_despawned.connect(_on_scene_despawned)
 	
@@ -376,12 +378,36 @@ func _ready():
 
 func setupBuildings():
 	
+	####
+	var log_dir := "res://detailed_logs"
+	DirAccess.make_dir_recursive_absolute(
+		ProjectSettings.globalize_path(log_dir)
+	)
+
+	var timestamp := Time.get_datetime_string_from_system().replace(":", "-").replace(" ", "_")
+	var log_path := "%s/match_%s_peer_%d.log" % [
+		log_dir,
+		timestamp,
+		multiplayer.get_unique_id()
+	]
+
+	SyncManager.start_logging(log_path, {
+		"scene_path": get_tree().current_scene.scene_file_path
+	})
+
+	print("Rollback log: ", ProjectSettings.globalize_path(log_path))
+	####
+	
 	spawn_building(preload("res://Building/SpyleonDeposit.tscn"), Vector2(400,100), 0)
 	spawn_building(preload("res://Building/tradeship.tscn"), Vector2(50,100), 1)
 	spawn_building(preload("res://Building/tradeship.tscn"), Vector2(750,100), 2)
 
 	
 	$NavigationRegion2D.rebuild_navigation()
+
+func _on_sync_stopped() -> void:
+	SyncManager.stop_logging()
+
 
 func registerBuild(b: Building):
 	if not b.construction_started.is_connected(_on_building_built):
@@ -395,7 +421,6 @@ func _on_building_built(b: Building) -> void:
 	
 func _on_building_destroyed(b : Building) -> void:
 	_clear_entity_references(b)
-	$NavigationRegion2D.rebuild_navigation()
 	SyncManager.despawn(b)
 
 #func _physics_process(delta):
@@ -469,16 +494,24 @@ func _clear_entity_orders(entity : Entity, target : Entity) -> void:
 
 func _on_scene_spawned(_name: String, node: Node, _scene: PackedScene, _data: Dictionary) -> void:
 	if node is Entity:
+		
+		
 		var entity := node as Entity
 		entities_by_id[entity.sim_id] = entity
 
 		if entity is Unit:
 			if entity not in allUnits:
 				allUnits.append(entity)
-
+			allUnits.sort_custom(func(a: Unit, b: Unit) -> bool:
+				return a.sim_id < b.sim_id
+			)
 		elif entity is Building:
 			if entity not in allBuildings:
 				allBuildings.append(entity)
+			
+			allBuildings.sort_custom(func(a: Building, b: Building) -> bool:
+				return a.sim_id < b.sim_id
+			)
 			
 			var building : Building = entity
 			registerBuild(building)
@@ -493,6 +526,11 @@ func _on_scene_spawned(_name: String, node: Node, _scene: PackedScene, _data: Di
 		
 		if projectile not in allProjectiles:
 			allProjectiles.append(projectile)
+		
+		allProjectiles.sort_custom(func(a: Projectile, b: Projectile) -> bool:
+			return a.sim_id < b.sim_id
+		)
+
 		
 		projectile.source = entities_by_id.get(projectile.source_id) as Entity
 		projectile.target = entities_by_id.get(projectile.target_id) as Entity
@@ -510,7 +548,7 @@ func _on_scene_despawned(_name: String, node: Node) -> void:
 
 		elif node is Building:
 			allBuildings.erase(node)
-
+			$NavigationRegion2D.rebuild_navigation()
 	elif node is Projectile:
 		allProjectiles.erase(node)
 
