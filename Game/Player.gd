@@ -195,13 +195,15 @@ func _get_local_input() -> Dictionary:
 	
 	for i in cmdlist:
 		
-		var abilityidx = i[2][0].abilities.find(i[1])
-		i[1] = abilityidx
+		if len(i[2])>0:
 		
-		var ids = []
-		for unit in i[2]:
-			ids.append(unit.sim_id)
-		i[2] = ids
+			var abilityidx = i[2][0].abilities.find(i[1])
+			i[1] = abilityidx
+			
+			var ids = []
+			for unit in i[2]:
+				ids.append(unit.sim_id)
+			i[2] = ids
 		
 		
 	pendingCommands = []
@@ -255,6 +257,9 @@ func handle_world_click(world_pos: Vector2) -> void:
 	
 	
 	var ability := pending_ability
+	
+	if len(selectedUnits) <= 0 or selectedUnits[0].abilities.find(ability) == -1:
+		return
 	
 	if not Input.is_action_pressed("chain_commands"):
 		Input.set_default_cursor_shape(Input.CURSOR_ARROW)

@@ -16,6 +16,7 @@ script = ExtResource("1_h2yge")
 [node name="TubeClient" type="Node" parent="." unique_id=1527973595]
 script = ExtResource("1_ig7tw")
 context = ExtResource("2_0xm2m")
+peer_signaling_max_attempts = 5
 metadata/_custom_type_script = "uid://cy006uvidc4y"
 
 [node name="Menu" type="Control" parent="." unique_id=356139862]

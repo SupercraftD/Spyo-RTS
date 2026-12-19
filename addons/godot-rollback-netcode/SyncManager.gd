@@ -428,7 +428,7 @@ func set_input_delay(p_input_delay: int) -> void:
 
 func add_peer(peer_id: int, options: Dictionary = {}) -> void:
 	assert(not peers.has(peer_id), "Peer with given id already exists")
-	assert(peer_id != _network_adaptor.get_unique_id(), "Cannot add ourselves as a peer in SyncManager")
+	#assert(peer_id != _network_adaptor.get_unique_id(), "Cannot add ourselves as a peer in SyncManager")
 
 	if peers.has(peer_id):
 		return

@@ -520,3 +520,4 @@ show_percentage = false
 
 [node name="Camera2D" type="Camera2D" parent="." unique_id=1440736091]
 script = ExtResource("8_j5wjh")
+clamp_to_bounds = true
