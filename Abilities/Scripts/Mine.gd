@@ -5,7 +5,7 @@ enum PHASE { TO_DEPOSIT, MINING, TO_DROPOFF }
 
 const ARRIVAL_DIST_SQ := 256.0
 const DROP_OFF_CLEARANCE := 4.0
-
+const MINE_RANGE := 60.0
 
 func canExecute(unit : Entity, world : World) -> bool:
 	return unit is Unit
@@ -44,6 +44,10 @@ func start(unit : Entity, world : World, details : Dictionary) -> void:
 		details["phase"] = PHASE.TO_DEPOSIT
 		_begin_deposit_travel(miner, world, details)
 
+func _is_in_range(unit : Unit, building : Building) -> bool:
+	var rect := Rect2(building.global_position, Vector2(building.size))
+	var closest := unit.global_position.clamp(rect.position, rect.end)
+	return unit.global_position.distance_squared_to(closest) <= MINE_RANGE * MINE_RANGE
 
 func tick(unit : Entity, world : World, details : Dictionary) -> bool:
 	var miner := unit as Unit
@@ -79,7 +83,7 @@ func _tick_to_deposit(unit : Unit, world : World, details : Dictionary) -> bool:
 		if not _begin_deposit_travel(unit, world, details):
 			return true
 
-	if MoveAbility.moveStep(unit, world, details, true):
+	if MoveAbility.moveStep(unit, world, details, true) and _is_in_range(unit, deposit):
 		details["phase"] = PHASE.MINING
 		details["mine_timer"] = 0
 		details["vel"] = Vector2.ZERO
@@ -138,7 +142,7 @@ func _tick_to_dropoff(unit : Unit, world : World, details : Dictionary) -> bool:
 		if not _begin_dropoff_travel(unit, world, details):
 			return false
 
-	if MoveAbility.moveStep(unit, world, details, true):
+	if MoveAbility.moveStep(unit, world, details, true) and _is_in_range(unit, dropoff):
 		var player := world.getMyPlayer(unit.team)
 		assert(player != null)
 

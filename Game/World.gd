@@ -440,23 +440,23 @@ func _ready():
 func setupBuildings():
 	
 	####
-	var log_dir := "res://detailed_logs"
-	DirAccess.make_dir_recursive_absolute(
-		ProjectSettings.globalize_path(log_dir)
-	)
-
-	var timestamp := Time.get_datetime_string_from_system().replace(":", "-").replace(" ", "_")
-	var log_path := "%s/match_%s_peer_%d.log" % [
-		log_dir,
-		timestamp,
-		multiplayer.get_unique_id()
-	]
-
-	SyncManager.start_logging(log_path, {
-		"scene_path": get_tree().current_scene.scene_file_path
-	})
-
-	print("Rollback log: ", ProjectSettings.globalize_path(log_path))
+	#var log_dir := "res://detailed_logs"
+	#DirAccess.make_dir_recursive_absolute(
+		#ProjectSettings.globalize_path(log_dir)
+	#)
+#
+	#var timestamp := Time.get_datetime_string_from_system().replace(":", "-").replace(" ", "_")
+	#var log_path := "%s/match_%s_peer_%d.log" % [
+		#log_dir,
+		#timestamp,
+		#multiplayer.get_unique_id()
+	#]
+#
+	#SyncManager.start_logging(log_path, {
+		#"scene_path": get_tree().current_scene.scene_file_path
+	#})
+#
+	#print("Rollback log: ", ProjectSettings.globalize_path(log_path))
 	####
 	
 	spawn_building(preload("res://Building/SpyleonDeposit.tscn"), Vector2(242,499), 0)
