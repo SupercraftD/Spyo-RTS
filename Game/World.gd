@@ -1,5 +1,7 @@
 class_name World extends Node2D
 
+signal cut_connections
+
 var allUnits : Array[Unit] = []
 var allBuildings : Array[Building] = []
 var allProjectiles: Array[Projectile] = []
@@ -111,6 +113,50 @@ func validBuildingSpot(pos : Vector2, size: Vector2i) -> bool:
 				return false
 
 	return true
+func validSpawnSpot(pos: Vector2, radius: float) -> bool:
+	# Check existing units.
+	for unit: Unit in allUnits:
+		if not is_instance_valid(unit):
+			continue
+
+		var min_dist := radius + unit.radius + 2.0
+		if pos.distance_squared_to(unit.global_position) < min_dist * min_dist:
+			return false
+
+	# Check buildings.
+	for building: Building in allBuildings:
+		if not is_instance_valid(building):
+			continue
+
+		var rect := Rect2(building.global_position, Vector2(building.size))
+		var closest := pos.clamp(rect.position, rect.end)
+
+		if pos.distance_squared_to(closest) < (radius + 2.0) ** 2:
+			return false
+
+	# Check terrain around the unit's collision radius.
+	var tm := tile_map
+	var tile_size := Vector2(tm.tile_set.tile_size)
+	var local_pos := tm.to_local(pos)
+
+	var min_cell := tm.local_to_map(local_pos - Vector2.ONE * radius)
+	var max_cell := tm.local_to_map(local_pos + Vector2.ONE * radius)
+
+	for x in range(min_cell.x, max_cell.x + 1):
+		for y in range(min_cell.y, max_cell.y + 1):
+			var cell := Vector2i(x, y)
+			var cell_center := tm.map_to_local(cell)
+			var cell_rect := Rect2(cell_center - tile_size * 0.5, tile_size)
+
+			var closest := local_pos.clamp(cell_rect.position, cell_rect.end)
+			if local_pos.distance_squared_to(closest) > radius * radius:
+				continue
+
+			var data := tm.get_cell_tile_data(cell)
+			if data == null or data.get_collision_polygons_count(0) > 0:
+				return false
+
+	return true
 
 func runPlayerCmds(inp):
 	for command in inp.cmds:
@@ -154,13 +200,24 @@ func runPlayerCmds(inp):
 func _get_local_input() -> Dictionary: return {}
 func _network_process(__input: Dictionary):
 	for unit in allUnits.duplicate():
-		if is_instance_valid(unit) and unit in allUnits:
+		if is_instance_valid(unit) and entities_by_id.get(unit.sim_id) == unit:
 			unit.tick(self)
 
+	var p1buildings = 0
+	var p2buildings = 0
 	for building in allBuildings.duplicate():
-		if is_instance_valid(building) and building in allBuildings:
+		if is_instance_valid(building) and entities_by_id.get(building.sim_id) == building:
 			building.tick(self)
-
+			if building.team == 1:
+				p1buildings+=1
+			elif building.team == 2:
+				p2buildings+=1
+	
+	if p1buildings == 0:
+		win(2)
+	elif p2buildings == 0:
+		win(1)
+	
 	for projectile in allProjectiles.duplicate():
 		if is_instance_valid(projectile) and projectile in allProjectiles:
 			projectile.tick(self)
@@ -348,22 +405,26 @@ func _ready():
 	
 	if multiplayer.get_unique_id() == host_id:
 		p1 = Player.new(1, $CanvasLayer/UI/Panel, self, $CanvasLayer/UI)
+		p1.name = "Player1"
 		p1.set_multiplayer_authority(host_id)
 		$CanvasLayer/UI.myplayer = p1
 		add_child(p1)
 		
 		p2 = Player.new(2, null,self,null)#$CanvasLayer/UI/Panel, self, $CanvasLayer/UI)
 		p2.set_multiplayer_authority(client_id)
+		p2.name = "Player2"
 		#$CanvasLayer/UI.myplayer = p2
 		add_child(p2)
 	else:
 		p1 = Player.new(1, null, self, null)
 		p1.set_multiplayer_authority(host_id)
+		p1.name = "Player1"
 		#$CanvasLayer/UI.myplayer = p1
 		add_child(p1)
 		
 		p2 = Player.new(2, $CanvasLayer/UI/Panel, self, $CanvasLayer/UI)
 		p2.set_multiplayer_authority(client_id)
+		p2.name = "Player2"
 		$CanvasLayer/UI.myplayer = p2
 		add_child(p2)
 	
@@ -398,9 +459,11 @@ func setupBuildings():
 	print("Rollback log: ", ProjectSettings.globalize_path(log_path))
 	####
 	
-	spawn_building(preload("res://Building/SpyleonDeposit.tscn"), Vector2(400,100), 0)
-	spawn_building(preload("res://Building/tradeship.tscn"), Vector2(50,100), 1)
-	spawn_building(preload("res://Building/tradeship.tscn"), Vector2(750,100), 2)
+	spawn_building(preload("res://Building/SpyleonDeposit.tscn"), Vector2(242,499), 0)
+	spawn_building(preload("res://Building/tradeship.tscn"), Vector2(221,232), 1)
+	
+	spawn_building(preload("res://Building/SpyleonDeposit.tscn"), Vector2(1095,410), 0)
+	spawn_building(preload("res://Building/tradeship.tscn"), Vector2(1076,671), 2)
 
 	
 	$NavigationRegion2D.rebuild_navigation()
@@ -491,7 +554,8 @@ func _clear_entity_orders(entity : Entity, target : Entity) -> void:
 			details.deposit = null
 		if details.get("dropoff") == target:
 			details.dropoff = null
-
+		if details.has("attack") and details.attack.get("target") == target:
+			details.attack.target = null
 func _on_scene_spawned(_name: String, node: Node, _scene: PackedScene, _data: Dictionary) -> void:
 	if node is Entity:
 		
@@ -560,3 +624,14 @@ func _save_state() -> Dictionary:
 
 func _load_state(state: Dictionary) -> void:
 	_next_sim_id = state.next_sim_id
+
+
+func win(winner : int):
+	print("WINNER WINNER ",winner)
+	cut_connections.emit()
+	process_mode = Node.PROCESS_MODE_DISABLED
+	$CanvasLayer/UI/GameOver.visible = true
+	$CanvasLayer/UI/GameOver/Label.text = "Player "+str(winner)+" Won!"
+
+func _on_game_over_button_pressed():
+	get_tree().reload_current_scene()

@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="AttackMoveAbility" format=3 uid="uid://bluely0uplymn"]
+
+[ext_resource type="Script" uid="uid://cpyi3w52ctb58" path="res://Abilities/Scripts/AttackMove.gd" id="1_b6i77"]
+[ext_resource type="Texture2D" uid="uid://c8da5sdmuvrf4" path="res://assets/icons/attackmove.png" id="1_kv27v"]
+
+[resource]
+script = ExtResource("1_b6i77")
+icon = ExtResource("1_kv27v")
+name = &"Attack Move"
+metadata/_custom_type_script = "uid://cpyi3w52ctb58"

@@ -13,7 +13,7 @@ config_version=5
 config/name="realspyorts"
 run/main_scene="uid://bbb5smu1hvcvq"
 config/features=PackedStringArray("4.7", "GL Compatibility")
-config/icon="res://assets/icon.svg"
+config/icon="uid://byi6io1tmr4id"
 
 [autoload]
 
@@ -111,7 +111,6 @@ sync_debug={
 
 [network]
 
-rollback/debug/rollback_ticks=15
 rollback/debug/check_message_serializer_roundtrip=true
 rollback/debug/check_local_state_consistency=true
 

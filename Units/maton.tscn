@@ -11,6 +11,7 @@
 [ext_resource type="Texture2D" uid="uid://dr5q1j6o4oxbb" path="res://assets/units/spyleondeposit.png" id="7_gps0c"]
 [ext_resource type="Resource" uid="uid://domwiky74rrlt" path="res://Abilities/Resources/ReturnMenuAbility.tres" id="8_ubgg0"]
 [ext_resource type="Resource" uid="uid://dcnouleoqujpp" path="res://Abilities/Resources/AttackAbility.tres" id="9_ljtg0"]
+[ext_resource type="Resource" uid="uid://bluely0uplymn" path="res://Abilities/Resources/AttackMoveAbility.tres" id="10_qjinm"]
 [ext_resource type="Script" uid="uid://dfebh4vbxr6rk" path="res://Weapons/Weapons/Scripts/Weapon.gd" id="11_0gb3m"]
 [ext_resource type="Texture2D" uid="uid://bivv1gy0ospce" path="res://assets/units/matonattacking.png" id="11_ayxji"]
 [ext_resource type="Resource" uid="uid://dflt7mbv8bp2o" path="res://Weapons/Weapons/Resources/MatonClaws.tres" id="13_qjinm"]
@@ -38,19 +39,20 @@ animations = [{
 }]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_0wago"]
-radius = 18.0
+radius = 9.0
 
 [node name="Maton" type="Node2D" unique_id=1770746719 node_paths=PackedStringArray("anim")]
 script = ExtResource("1_3egmq")
-radius = 18
+radius = 9
 anim = NodePath("Sprite")
-abilities = Array[ExtResource("2_e5vbc")]([ExtResource("3_4ljnv"), ExtResource("4_yq7th"), ExtResource("5_2i02o"), ExtResource("6_y0lo8"), ExtResource("6_pqnft"), ExtResource("8_ubgg0"), ExtResource("9_ljtg0")])
+abilities = Array[ExtResource("2_e5vbc")]([ExtResource("3_4ljnv"), ExtResource("4_yq7th"), ExtResource("5_2i02o"), ExtResource("6_y0lo8"), ExtResource("6_pqnft"), ExtResource("8_ubgg0"), ExtResource("9_ljtg0"), ExtResource("10_qjinm")])
 unitName = &"Maton"
 icon = ExtResource("1_ehkvr")
 weapons = Array[ExtResource("11_0gb3m")]([ExtResource("13_qjinm")])
 
 [node name="Sprite" type="AnimatedSprite2D" parent="." unique_id=1411122475]
-scale = Vector2(0.5, 0.5)
+position = Vector2(-1.9073486e-06, 1.9073486e-06)
+scale = Vector2(0.33, 0.33)
 sprite_frames = SubResource("SpriteFrames_iw64i")
 animation = &"idle"
 frame_progress = 0.7190705

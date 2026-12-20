@@ -62,3 +62,10 @@ func start_game():
 	
 	var game_scene = preload("res://Game/game.tscn").instantiate()
 	game_container.add_child(game_scene)
+	game_scene.cut_connections.connect(cutConnections)
+
+func cutConnections():
+	if multiplayer.is_server() and SyncManager.started:
+		SyncManager.stop()
+	SyncManager.clear_peers()
+	tube_client.leave_session()

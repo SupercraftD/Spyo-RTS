@@ -41,8 +41,12 @@ func start(unit : Entity, world : World, details : Dictionary) -> void:
 
 
 func tick(unit : Entity, world : World, details : Dictionary) -> bool:
-	var attacker := unit as Unit
-	var target := details.target as Entity
+	
+	if not is_instance_valid(details.target):
+		return true
+	
+	var attacker : Unit = unit
+	var target : Entity = details.target
 
 	if details.path_failed:
 		return true

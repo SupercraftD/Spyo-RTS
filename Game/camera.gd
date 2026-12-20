@@ -1,5 +1,8 @@
 class_name EdgeCamera extends Camera2D
 
+@export var p1start : Vector2
+@export var p2start : Vector2
+
 @export var pan_speed: float = 850.0
 @export var edge_margin: float = 40.0
 @export var clamp_to_bounds: bool = false
@@ -9,6 +12,12 @@ class_name EdgeCamera extends Camera2D
 func _ready() -> void:
 	enabled = true
 	Input.mouse_mode = Input.MOUSE_MODE_CONFINED
+	
+	if multiplayer.is_server():
+		global_position = p1start
+	else:
+		global_position = p2start
+	
 
 func _process(delta: float) -> void:
 	if not is_current():

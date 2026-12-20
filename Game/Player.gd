@@ -5,7 +5,7 @@ class_name Player extends Node2D
 
 var team := 1
 
-var spyleons = 5000
+var spyleons = 200
 
 class MovePing:
 	var pos: Vector2
@@ -222,6 +222,19 @@ func _get_local_input() -> Dictionary:
 	}
 
 func _network_process(input: Dictionary) -> void:
+	
+	if not input.has("cmds") or not input.has("cancels"):
+		push_error("Invalid input for %s | Authority: %d | Local peer: %d | Sync peers: %s | Input: %s" % [
+			get_path(),
+			get_multiplayer_authority(),
+			multiplayer.get_unique_id(),
+			str(SyncManager.get_player_peer_ids()),
+			str(input)
+		])
+		return
+
+	
+	
 	#print(input)
 	world.runPlayerCmds(input)
 
