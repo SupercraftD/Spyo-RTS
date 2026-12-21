@@ -466,6 +466,13 @@ offset_top = 471.0
 offset_right = 1163.0
 offset_bottom = 648.0
 
+[node name="ControlGroups" type="HBoxContainer" parent="CanvasLayer/UI/Panel" unique_id=1135908827]
+layout_mode = 0
+offset_left = 64.0
+offset_top = -49.0
+offset_right = 1108.0
+offset_bottom = -1.0
+
 [node name="ScrollContainer" type="ScrollContainer" parent="CanvasLayer/UI/Panel" unique_id=1567957427]
 layout_mode = 0
 offset_left = 22.0

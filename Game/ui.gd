@@ -3,6 +3,79 @@ class_name UI extends Control
 signal production_cancel_requested(building: Building, queue_index: int)
 signal ability_selected(ability: Ability)
 
+class ControlGroupSlot extends Panel:
+	var icon_rect: TextureRect
+	var number_label: Label
+	var count_label: Label
+	var normal_style: StyleBoxFlat
+	var active_style: StyleBoxFlat
+	var active := false
+
+	func _init(key: String) -> void:
+		custom_minimum_size = Vector2(48, 48)
+
+		normal_style = StyleBoxFlat.new()
+		normal_style.bg_color = Color(0.08, 0.08, 0.08, 0.9)
+		normal_style.border_color = Color(0.4, 0.4, 0.4)
+		normal_style.set_border_width_all(1)
+		normal_style.set_corner_radius_all(3)
+
+		active_style = normal_style.duplicate()
+		active_style.border_color = Color(0.919, 0.95, 0.371)
+		active_style.set_border_width_all(2)
+		add_theme_stylebox_override("panel", normal_style)
+
+		icon_rect = TextureRect.new()
+		icon_rect.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		icon_rect.offset_left = 6
+		icon_rect.offset_top = 6
+		icon_rect.offset_right = -6
+		icon_rect.offset_bottom = -6
+		icon_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		icon_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		icon_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(icon_rect)
+
+		number_label = Label.new()
+		number_label.text = key
+		number_label.position = Vector2(3, 0)
+		number_label.add_theme_font_size_override("font_size", 11)
+		number_label.add_theme_constant_override("outline_size", 4)
+		number_label.add_theme_color_override("font_outline_color", Color.BLACK)
+		number_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(number_label)
+
+		count_label = Label.new()
+		count_label.anchor_left = 1.0
+		count_label.anchor_top = 1.0
+		count_label.anchor_right = 1.0
+		count_label.anchor_bottom = 1.0
+		count_label.offset_left = -26
+		count_label.offset_top = -19
+		count_label.offset_right = -3
+		count_label.offset_bottom = -1
+		count_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		count_label.add_theme_font_size_override("font_size", 12)
+		count_label.add_theme_constant_override("outline_size", 4)
+		count_label.add_theme_color_override("font_outline_color", Color.BLACK)
+		count_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(count_label)
+
+	func update(members: Array[Entity], selected: Array[Entity]) -> void:
+		icon_rect.texture = members[0].icon if not members.is_empty() else null
+		count_label.text = str(members.size()) if not members.is_empty() else ""
+
+		var new_active := not members.is_empty() and members.size() == selected.size()
+		if new_active:
+			for unit in selected:
+				if not members.has(unit):
+					new_active = false
+					break
+
+		if active != new_active:
+			active = new_active
+			add_theme_stylebox_override("panel", active_style if active else normal_style)
+
 class UnitSlot extends PanelContainer:
 	var texture_rect: TextureRect
 	var name_label: Label
@@ -111,6 +184,9 @@ class QueueSlot extends Button:
 @onready var production_panel: Control = $Panel/Production
 @onready var production_hbox: HBoxContainer = $Panel/Production/ScrollContainer/HBoxContainer
 @onready var production_bar: ProgressBar = $Panel/Production/ProgressBar
+@onready var control_groups: HBoxContainer = $Panel/ControlGroups
+
+var group_slots: Array[ControlGroupSlot] = []
 
 const HOTKEY_ACTIONS: PackedStringArray = [
 	"grid_0", "grid_1", "grid_2", "grid_3", "grid_4",
@@ -130,6 +206,15 @@ func _ready() -> void:
 		production_bar.min_value = 0.0
 		production_bar.max_value = 1.0
 		production_bar.value = 0.0
+	
+	var army_key := AbilitySlot._get_action_key_label("whole_army")
+	group_slots.append(ControlGroupSlot.new(army_key if army_key != "" else "A"))
+	control_groups.add_child(group_slots[0])
+
+	for i in range(9):
+		var slot := ControlGroupSlot.new(str(i + 1))
+		group_slots.append(slot)
+		control_groups.add_child(slot)
 
 func _process(_delta: float) -> void:
 	if myplayer == null:
@@ -141,6 +226,7 @@ func _process(_delta: float) -> void:
 			current.append(unit)
 	
 	_update_production_ui(current)
+	_update_control_groups(current)
 	
 	if not _same_selection(current, _last_units):
 		rebuildUnitGrid(current)
@@ -148,6 +234,22 @@ func _process(_delta: float) -> void:
 	
 	if current.size()>0:
 		syncActiveAbility(_get_entity_active_ability(current[0]))
+
+func _update_control_groups(current: Array[Entity]) -> void:
+	for i in range(10):
+		var members: Array[Entity] = []
+
+		if i == 0:
+			for unit in myplayer.world.allUnits:
+				if is_instance_valid(unit) and unit.team == myplayer.team and unit.armyUnit:
+					members.append(unit)
+		else:
+			for id in myplayer.ctrlgrps.get(str(i), []):
+				var unit: Entity = myplayer.world.entities_by_id.get(id)
+				if is_instance_valid(unit) and unit.team == myplayer.team:
+					members.append(unit)
+
+		group_slots[i].update(members, current)
 
 
 func syncActiveAbility(ability):

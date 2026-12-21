@@ -515,7 +515,11 @@ func getAttackTargetAt(pos : Vector2, team : int) -> Entity:
 func _clear_entity_references(target : Entity) -> void:
 	p1.selectedUnits.erase(target)
 	p2.selectedUnits.erase(target)
-
+	for group in p1.ctrlgrps.values():
+		group.erase(target.sim_id)
+	for group in p2.ctrlgrps.values():
+		group.erase(target.sim_id)
+	
 	for u : Unit in allUnits:
 		if u != target:
 			_clear_entity_orders(u, target)

@@ -5,6 +5,8 @@ class_name Unit extends Entity
 @export var speed := 5
 @export var targetSight := 100
 
+@export var armyUnit := true
+
 @export var max_carry: int = 5
 var carried_spyleons: int = 0
 

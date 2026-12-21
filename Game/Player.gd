@@ -7,6 +7,8 @@ var team := 1
 
 var spyleons = 200
 
+var ctrlgrps : Dictionary[String, Array]= {}
+
 class MovePing:
 	var pos: Vector2
 	var age: float = 0.0
@@ -190,6 +192,29 @@ func _get_local_input() -> Dictionary:
 	
 	if Input.is_action_just_pressed("esc"):
 		cancel_pending_ability()
+	
+	if Input.is_action_just_pressed("whole_army"):
+		var selected : Array[Entity] = []
+		for i in world.allUnits:
+			if is_instance_valid(i) and i.team == team and i.armyUnit:
+				selected.append(i)
+		selectedUnits = selected
+	
+	for cgrp in "123456789":
+		if Input.is_action_pressed("ctrl") and Input.is_action_just_pressed(cgrp):
+			var ids: Array[int] = []
+			for unit in selectedUnits:
+				if is_instance_valid(unit):
+					ids.append(unit.sim_id)
+			ctrlgrps[cgrp] = ids
+		elif Input.is_action_just_pressed(cgrp) and not ctrlgrps.get(cgrp, []).is_empty():
+			var group: Array[Entity] = []
+			for id in ctrlgrps[cgrp]:
+				var unit: Entity = world.entities_by_id.get(id)
+				if is_instance_valid(unit) and unit.team == team:
+					group.append(unit)
+			selectedUnits = group
+	
 	
 	var cmdlist : Array[Array] = pendingCommands.duplicate(true)
 	
