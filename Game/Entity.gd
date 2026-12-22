@@ -67,6 +67,8 @@ var team := 1
 @export var weapons: Array[Weapon] = []
 var weapon_cooldowns: Array[int] = []
 
+@export var isProducer := false
+
 func spawn():
 	hp = maxhp
 	weapon_cooldowns.clear()

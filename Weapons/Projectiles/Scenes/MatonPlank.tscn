@@ -10,6 +10,6 @@ impact_effect = ExtResource("2_y3svq")
 metadata/_custom_type_script = "uid://coxgdnl01om2p"
 
 [node name="Board" type="Sprite2D" parent="." unique_id=325621843]
-position = Vector2(1.0000001, -4.7683716e-07)
 rotation = 1.5655298
+scale = Vector2(0.4838189, 0.4838189)
 texture = ExtResource("2_bjy2r")

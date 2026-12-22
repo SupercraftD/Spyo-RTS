@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="EvolveAbility" format=3 uid="uid://h36a6xu1xtnt"]
+
+[ext_resource type="Script" uid="uid://bxqo7fo2rbljc" path="res://Abilities/Scripts/EvolveAbility.gd" id="1_fwcln"]
+[ext_resource type="Texture2D" uid="uid://cy3sy2egqbh33" path="res://assets/units/matini.png" id="1_prji8"]
+
+[resource]
+script = ExtResource("1_fwcln")
+evolvesTo = "matini"
+evolveAnim = "evolve"
+time = 150
+trainIcon = ExtResource("1_prji8")
+prereqs = Array[StringName]([&"evolveMatini"])
+icon = ExtResource("1_prji8")
+name = &"Evolve Matini"
+metadata/_custom_type_script = "uid://bxqo7fo2rbljc"

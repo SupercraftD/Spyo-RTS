@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ResearchAbility" format=3 uid="uid://c3fxe1o80v2xm"]
+
+[ext_resource type="Script" uid="uid://cdc4baiagpilc" path="res://Abilities/Scripts/ResearchAbility.gd" id="1_aj332"]
+[ext_resource type="Texture2D" uid="uid://cy3sy2egqbh33" path="res://assets/units/matini.png" id="2_mnbp2"]
+
+[resource]
+script = ExtResource("1_aj332")
+upgrade = &"evolveMatini"
+cost = 200
+time = 400
+trainIcon = ExtResource("2_mnbp2")
+icon = ExtResource("2_mnbp2")
+name = &"Research Evolve Matini"
+metadata/_custom_type_script = "uid://cdc4baiagpilc"

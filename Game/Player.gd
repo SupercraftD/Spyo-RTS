@@ -5,9 +5,11 @@ class_name Player extends Node2D
 
 var team := 1
 
-var spyleons = 200
+var spyleons = 1200
 
 var ctrlgrps : Dictionary[String, Array]= {}
+
+var upgrades : Dictionary[StringName, bool] = {}
 
 class MovePing:
 	var pos: Vector2
@@ -318,7 +320,7 @@ func cancel_pending_ability() -> void:
 	pending_building = null
 	Input.set_default_cursor_shape(Input.CURSOR_ARROW)
 
-func _on_ui_production_cancel_requested(building: Building, queue_index: int) -> void:
+func _on_ui_production_cancel_requested(building: Entity, queue_index: int) -> void:
 	if building == null or not is_instance_valid(building) or world == null:
 		return
 	pendingCancels.append([team, building, queue_index])
@@ -330,9 +332,11 @@ func _predict_remote_input(previous_input: Dictionary,ticks_since_real_input: in
 	}
 func _save_state() -> Dictionary:
 	return {
-		"spyleons": spyleons
+		"spyleons": spyleons,
+		"upgrades": upgrades,
 	}
 
 
 func _load_state(state: Dictionary) -> void:
 	spyleons = state.spyleons
+	upgrades = state.upgrades

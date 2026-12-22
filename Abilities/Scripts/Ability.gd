@@ -27,3 +27,6 @@ func unqueue(entity: Entity, world: World, details: Dictionary) -> void:
 
 func wrapup(entity: Entity, world: World, details: Dictionary) -> void:
 	pass
+
+func unlocked(unit : Entity, world : World) -> bool:
+	return true

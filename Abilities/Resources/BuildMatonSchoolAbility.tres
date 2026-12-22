@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="BuildAbility" format=3 uid="uid://bujihyeqeaoj7"]
+
+[ext_resource type="Texture2D" uid="uid://5n2rjaagmsox" path="res://assets/units/matonschool.png" id="1_jj8mh"]
+[ext_resource type="Script" uid="uid://bkm4ycmjo15mb" path="res://Abilities/Scripts/Build.gd" id="1_pf8ob"]
+
+[resource]
+script = ExtResource("1_pf8ob")
+buildingScene = "MatonSchool"
+cost = 200
+time = 300
+buildIcon = ExtResource("1_jj8mh")
+icon = ExtResource("1_jj8mh")
+name = &"Build Maton School"
+hiddenFromGrid = true
+metadata/_custom_type_script = "uid://bkm4ycmjo15mb"

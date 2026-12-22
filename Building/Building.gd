@@ -2,11 +2,11 @@
 
 @export var size : Vector2i = Vector2i(64,64)
 @export var rallyPoint : Vector2
-@export var isProducer := false
 var train_unit_spawn_counter: int = 0
 
 signal construction_started(building: Building)
 signal destroyed(building: Building)
+signal construction_finished(building : Building)
 
 var finished := false
 
@@ -88,6 +88,8 @@ func finish() -> void:
 		construction_bar.queue_free()
 
 	construction_bar = null
+	
+	construction_finished.emit(self)
 
 
 func _on_destroyed() -> void:

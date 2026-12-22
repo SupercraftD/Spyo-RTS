@@ -8,6 +8,7 @@ const BUILD_RANGE := 60.0
 @export var time := 600
 @export var buildIcon : Texture2D
 
+@export var prereqs : Array[String] = []
 
 func canExecute(unit : Entity, world : World) -> bool:
 	return unit is Unit and world.getMyPlayer(unit.team).spyleons >= cost
@@ -116,3 +117,9 @@ func requiredPrompt(unit : Entity, world : World) -> PROMPTS:
 
 func cancel(unit : Entity, world : World) -> void:
 	pass
+
+func unlocked(unit : Entity, world : World) -> bool:
+	for i in prereqs:
+		if not world.getMyPlayer(unit.team).upgrades.get(i,false):
+			return false
+	return true

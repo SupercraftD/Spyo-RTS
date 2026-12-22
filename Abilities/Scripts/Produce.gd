@@ -4,6 +4,7 @@
 @export var time = 600
 
 @export var trainIcon : Texture2D
+@export var prereqs : Array[StringName] = []
 
 func canExecute(unit : Entity, world : World) -> bool:
 	return world.getMyPlayer(unit.team).spyleons >= cost and (unit.finished if unit is Building else true)
@@ -33,3 +34,9 @@ func requiredPrompt(unit : Entity, world : World) -> PROMPTS:
 
 func cancel(unit : Entity, world : World) -> void:
 	pass
+
+func unlocked(unit : Entity, world : World) -> bool:
+	for i in prereqs:
+		if not world.getMyPlayer(unit.team).upgrades.get(i,false):
+			return false
+	return true

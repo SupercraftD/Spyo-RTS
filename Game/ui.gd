@@ -1,6 +1,6 @@
 class_name UI extends Control
 
-signal production_cancel_requested(building: Building, queue_index: int)
+signal production_cancel_requested(building: Entity, queue_index: int)
 signal ability_selected(ability: Ability)
 
 class ControlGroupSlot extends Panel:
@@ -108,7 +108,11 @@ class AbilitySlot extends Button:
 	func _init(ability: Ability, action_name: String = "") -> void:
 		_ability = ability
 		custom_minimum_size = Vector2(56, 56)
-		icon = ability.icon
+		if ability == null:
+			flat = true
+			disabled = true
+			return
+		icon = ability.icon	
 		expand_icon = true
 		tooltip_text = ability.name if "name" in ability and ability.name != "" else ability.get_class()
 
@@ -142,9 +146,35 @@ class AbilitySlot extends Button:
 		style.set_corner_radius_all(4)
 		active_indicator.add_theme_stylebox_override("panel", style)
 		add_child(active_indicator)
+		
+		if ability is ProduceAbility or ability is BuildAbility:
+			var cost_label := Label.new()
+			cost_label.text = str(ability.cost)
+			cost_label.anchor_left = 1.0
+			cost_label.anchor_top = 1.0
+			cost_label.anchor_right = 1.0
+			cost_label.anchor_bottom = 1.0
+			cost_label.offset_left = -30
+			cost_label.offset_top = -18
+			cost_label.offset_right = -3
+			cost_label.offset_bottom = -1
+			cost_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+			cost_label.add_theme_font_size_override("font_size", 12)
+			cost_label.add_theme_color_override("font_outline_color", Color.BLACK)
+			cost_label.add_theme_constant_override("outline_size", 4)
+			cost_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			add_child(cost_label)
 
 	func set_active_ability(active: Ability) -> void:
-		active_indicator.visible = active != null and _ability == active
+		if active_indicator:
+			active_indicator.visible = _ability != null and active != null and _ability == active
+
+	func update_unlocked(unit: Entity, world: World) -> void:
+		if _ability == null:
+			return
+		var unlocked := _ability.unlocked(unit, world)
+		disabled = not unlocked
+		modulate = Color.WHITE if unlocked else Color(0.55, 0.55, 0.55)
 
 	static func _get_action_key_label(action_name: String) -> String:
 		if action_name == "" or not InputMap.has_action(action_name):
@@ -233,6 +263,10 @@ func _process(_delta: float) -> void:
 		rebuildAbilityGrid(current)
 	
 	if current.size()>0:
+		for child in ability_grid.get_children():
+			if child is AbilitySlot:
+				(child as AbilitySlot).update_unlocked(current[0], myplayer.world)
+
 		syncActiveAbility(_get_entity_active_ability(current[0]))
 
 func _update_control_groups(current: Array[Entity]) -> void:
@@ -282,7 +316,7 @@ func rebuildAbilityGrid(current) -> void:
 	
 	_grid_abilities.clear()
 	for ab: Ability in first.abilities:
-		if ab == null or ab.hiddenFromGrid:
+		if ab != null and ab.hiddenFromGrid:
 			continue
 		var btn := AbilitySlot.new(ab, HOTKEY_ACTIONS[_grid_abilities.size()])
 		btn.pressed.connect(_on_ability_button_pressed.bind(ab))
@@ -290,7 +324,8 @@ func rebuildAbilityGrid(current) -> void:
 		_grid_abilities.append(ab)
 
 func _on_ability_button_pressed(ability: Ability) -> void:
-	
+	if myplayer.selectedUnits.is_empty() or not is_instance_valid(myplayer.selectedUnits[0]) or not ability.unlocked(myplayer.selectedUnits[0], myplayer.world):
+		return
 	if ability is MenuAbility:
 		
 		for child in ability_grid.get_children():
@@ -315,18 +350,18 @@ func _same_selection(a: Array[Entity], b: Array[Entity]) -> bool:
 			return false
 	return true
 
-func _get_selected_producer(current: Array[Entity]) -> Building:
+func _get_selected_producer(current: Array[Entity]) -> Entity:
 	if current.size() != 1:
 		return null
 	var ent := current[0]
-	if not is_instance_valid(ent) or not (ent is Building):
+	if not is_instance_valid(ent):
 		return null
-	var b := ent as Building
-	if not b.isProducer or not b.finished:
+	var b := ent
+	if not b.isProducer or (not b.finished if b is Building else false):
 		return null
 	return b
 
-func _get_production_entries(b: Building) -> Array[Dictionary]:
+func _get_production_entries(b: Entity) -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
 	if b == null or not ("orderQueue" in b) or not ("abilities" in b):
 		return result
@@ -360,7 +395,7 @@ func _update_production_ui(current: Array[Entity]) -> void:
 		for child in production_hbox.get_children():
 			child.queue_free()
 		return
-
+		
 	production_panel.visible = true
 	var prod_entries := _get_production_entries(producer)
 
@@ -391,14 +426,14 @@ func _update_production_ui(current: Array[Entity]) -> void:
 		production_bar.max_value = total_ticks
 		production_bar.value = cur_ticks
 
-func _on_queue_slot_pressed(building: Building, queue_index: int) -> void:
+func _on_queue_slot_pressed(building: Entity, queue_index: int) -> void:
 	production_cancel_requested.emit(building, queue_index)
 
 func _unhandled_input(event: InputEvent) -> void:
 	if myplayer == null or myplayer.selectedUnits.is_empty():
 		return
 	for i in range(mini(_grid_abilities.size(), HOTKEY_ACTIONS.size())):
-		if event.is_action_pressed(HOTKEY_ACTIONS[i]):
+		if _grid_abilities[i] != null and event.is_action_pressed(HOTKEY_ACTIONS[i]):
 			_on_ability_button_pressed(_grid_abilities[i])
 			get_viewport().set_input_as_handled()
 			return

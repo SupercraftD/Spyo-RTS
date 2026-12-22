@@ -1,0 +1,26 @@
+[gd_scene format=3 uid="uid://bic3io50t8f3w"]
+
+[ext_resource type="Script" uid="uid://7qqliqj4v1p3" path="res://Building/maton_school.gd" id="1_3ct4s"]
+[ext_resource type="Texture2D" uid="uid://5n2rjaagmsox" path="res://assets/units/matonschool.png" id="1_tyjvc"]
+[ext_resource type="Script" uid="uid://bgcn1bj0erk1s" path="res://Abilities/Scripts/Ability.gd" id="2_0os6e"]
+[ext_resource type="Resource" uid="uid://c3fxe1o80v2xm" path="res://Abilities/Resources/ResearchEvolveMatiniAbility.tres" id="3_3vf6l"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_0wago"]
+size = Vector2(90, 64)
+
+[node name="Maton School" type="Node2D" unique_id=216726041]
+script = ExtResource("1_3ct4s")
+size = Vector2i(90, 64)
+maxhp = 300
+abilities = Array[ExtResource("2_0os6e")]([ExtResource("3_3vf6l")])
+unitName = &"Maton School"
+icon = ExtResource("1_tyjvc")
+isProducer = true
+
+[node name="Matonschool" type="Sprite2D" parent="." unique_id=912139775]
+position = Vector2(48, 32)
+texture = ExtResource("1_tyjvc")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=424502744]
+position = Vector2(45, 32)
+shape = SubResource("RectangleShape2D_0wago")

@@ -189,7 +189,7 @@ func runPlayerCmds(inp):
 		var building_id: int = cancel[1]
 		var queue_idx: int = cancel[2]
 
-		var building := entities_by_id.get(building_id) as Building
+		var building := entities_by_id.get(building_id) as Entity
 
 		if building == null:
 			push_error("runPlayerCmds: Missing building ID %s" % str(building_id))
@@ -243,7 +243,7 @@ func commandEntity(entity : Entity, ability : Ability, details : Dictionary, cle
 		}
 	)
 
-func cancel_order_at(pid : int, building: Building, queue_idx: int) -> void:
+func cancel_order_at(pid : int, building: Entity, queue_idx: int) -> void:
 	var player = getMyPlayer(pid)
 	if building == null or not is_instance_valid(building):
 		return
@@ -478,13 +478,30 @@ func registerBuild(b: Building):
 
 	if not b.destroyed.is_connected(_on_building_destroyed):
 		b.destroyed.connect(_on_building_destroyed)
+	
+	if not b.construction_finished.is_connected(_on_building_finished):
+		b.construction_finished.connect(_on_building_finished)
 
 func _on_building_built(b: Building) -> void:
 	$NavigationRegion2D.rebuild_navigation()
 	
 func _on_building_destroyed(b : Building) -> void:
 	_clear_entity_references(b)
+	
+	var lostall = true
+	for i in allBuildings:
+		if is_instance_valid(i) and i.team == b.team and i.unitName == b.unitName and i!=b:
+			lostall=false
+			break
+	
+	if lostall:
+		print('goodbye')
+		getMyPlayer(b.team).upgrades[b.unitName] = false
+	
 	SyncManager.despawn(b)
+
+func _on_building_finished(b : Building):
+	getMyPlayer(b.team).upgrades[b.unitName] = true
 
 #func _physics_process(delta):
 	#tick()
