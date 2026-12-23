@@ -76,17 +76,23 @@ class ControlGroupSlot extends Panel:
 			active = new_active
 			add_theme_stylebox_override("panel", active_style if active else normal_style)
 
-class UnitSlot extends PanelContainer:
+class UnitSlot extends Button:
 	var texture_rect: TextureRect
 	var name_label: Label
 	func _init(tex: Texture2D, unit_name: String) -> void:
 		custom_minimum_size = Vector2(64, 76)
 
+		tooltip_text = unit_name
+		focus_mode = Control.FOCUS_NONE
+		mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+
 		var vbox := VBoxContainer.new()
 		vbox.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		vbox.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		add_child(vbox)
-
+		vbox.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		vbox.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		
 		texture_rect = TextureRect.new()
 		texture_rect.texture = tex
 		texture_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -301,6 +307,8 @@ func rebuildUnitGrid(current):
 			continue
 		var tex: Texture2D = u.icon
 		var slot := UnitSlot.new(tex, u.unitName)
+		slot.pressed.connect(_on_unit_slot_pressed.bind(u))
+		
 		unit_grid.add_child(slot)
 
 func rebuildAbilityGrid(current) -> void:
@@ -341,6 +349,10 @@ func _on_ability_button_pressed(ability: Ability) -> void:
 				_grid_abilities.append(ab)
 	else:
 		ability_selected.emit(ability)
+
+func _on_unit_slot_pressed(unit: Entity) -> void:
+	if is_instance_valid(unit):
+		myplayer.processNewSelection([unit], true)
 
 func _same_selection(a: Array[Entity], b: Array[Entity]) -> bool:
 	if a.size() != b.size():

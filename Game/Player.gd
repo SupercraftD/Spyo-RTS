@@ -15,8 +15,10 @@ class MovePing:
 	var pos: Vector2
 	var age: float = 0.0
 	var duration: float = 0.35
-	func _init(p: Vector2) -> void:
+	var red: bool
+	func _init(p: Vector2, attack : bool) -> void:
 		pos = p
+		red = attack
 
 class SelectionOverlay extends Node2D:
 	var player: Player
@@ -45,9 +47,12 @@ class SelectionOverlay extends Node2D:
 			var alpha := 1.0 - t
 			var center := to_local(ping.pos)
 			var outer_r := lerpf(4.0, 22.0, t)
-			draw_circle(center, lerpf(3.0, 6.0, 1.0 - t * 0.5), Color(0.844, 0.95, 0.379, alpha * 0.85))
-			draw_arc(center, outer_r, 0.0, TAU, 28, Color(0.844, 0.95, 0.379, alpha), 2.0, true)
-
+			if not ping.red:
+				draw_circle(center, lerpf(3.0, 6.0, 1.0 - t * 0.5), Color(0.844, 0.95, 0.379, alpha * 0.85))
+				draw_arc(center, outer_r, 0.0, TAU, 28, Color(0.844, 0.95, 0.379, alpha), 2.0, true)
+			else:
+				draw_circle(center, lerpf(3.0, 6.0, 1.0 - t * 0.5), Color(0.844, 0.3, 0.1, alpha * 0.85))
+				draw_arc(center, outer_r, 0.0, TAU, 28, Color(0.844, 0.3, 0.1, alpha), 2.0, true)
 @export var ui_panel: Control
 
 func _is_over_panel(panel: Control) -> bool:
@@ -130,7 +135,7 @@ func _get_local_input() -> Dictionary:
 	if Input.is_action_just_pressed("right_click"):
 		if not _is_over_panel(ui_panel) and selectedUnits.size()>0:
 			inputs.rmb = get_global_mouse_position()
-			_move_pings.append(MovePing.new(get_global_mouse_position()))
+			_move_pings.append(MovePing.new(get_global_mouse_position(), false))
 			
 			var first := selectedUnits[0]
 			var ma = first.abilities.find_custom(func(x):return x.takesRightClick)
@@ -185,7 +190,8 @@ func _get_local_input() -> Dictionary:
 					var b_rect := Rect2(b.global_position, b_size)
 					if sel_rect.intersects(b_rect):
 						selected.append(b)
-				selectedUnits = selected
+				
+				processNewSelection(selected)
 				
 				cancel_pending_ability()
 			else:
@@ -248,6 +254,40 @@ func _get_local_input() -> Dictionary:
 		"cancels":cancellist
 	}
 
+func processNewSelection(selected : Array[Entity], withinSelectionOnly = false):
+	if Input.is_action_pressed("ctrl"):
+		if len(selected)==1:
+			var targetType = selected[0]
+			selected = []
+			
+			if not withinSelectionOnly:
+				for x in world.allUnits:
+					if x.team != targetType.team or x.unitName != targetType.unitName: continue
+					if not get_viewport().get_visible_rect().has_point(get_viewport().get_canvas_transform() * x.global_position):
+						continue
+					selected.append(x)
+				for x in world.allBuildings:
+					if x.team != targetType.team or x.unitName != targetType.unitName: continue
+					if not get_viewport().get_visible_rect().has_point(get_viewport().get_canvas_transform() * x.global_position):
+						continue
+					selected.append(x)
+			else:
+				for x in selectedUnits:
+					if x.team != targetType.team or x.unitName != targetType.unitName: continue
+					if not get_viewport().get_visible_rect().has_point(get_viewport().get_canvas_transform() * x.global_position):
+						continue
+					selected.append(x)
+	
+	if Input.is_action_pressed("shift"):
+		for i in selected:
+			if i in selectedUnits:
+				selectedUnits.erase(i)
+			else:
+				selectedUnits.append(i)
+	else:
+		selectedUnits = selected
+
+
 func _network_process(input: Dictionary) -> void:
 	
 	if not input.has("cmds") or not input.has("cancels"):
@@ -282,10 +322,10 @@ func _on_ui_ability_selected(ability: Ability) -> void:
 		pending_ability = null
 		pendingCommands.append([team, ability, selectedUnits, {}, false if Input.is_action_pressed("chain_commands") else ability.defaultClear])
 	elif prompt_type == Ability.PROMPTS.POSITION:
-		Input.set_default_cursor_shape(Input.CURSOR_POINTING_HAND)
+		ui.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		pending_ability = ability
 	elif prompt_type == Ability.PROMPTS.BUILDING:
-		Input.set_default_cursor_shape(Input.CURSOR_POINTING_HAND)
+		ui.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		pending_ability = ability
 		pending_building = Registry.getPackedScene(ability.buildingScene).instantiate()
 		add_child(pending_building)
@@ -293,7 +333,7 @@ func _on_ui_ability_selected(ability: Ability) -> void:
 func handle_world_click(world_pos: Vector2) -> void:
 	if pending_ability == null or world == null:
 		return
-	_move_pings.append(MovePing.new(get_global_mouse_position()))
+	_move_pings.append(MovePing.new(get_global_mouse_position(), pending_ability is AttackAbility))
 	
 	
 	var ability := pending_ability
@@ -302,7 +342,7 @@ func handle_world_click(world_pos: Vector2) -> void:
 		return
 	
 	if not Input.is_action_pressed("chain_commands"):
-		Input.set_default_cursor_shape(Input.CURSOR_ARROW)
+		ui.mouse_default_cursor_shape = Control.CURSOR_ARROW
 		pending_ability = null
 	
 		if pending_building != null:
@@ -318,7 +358,7 @@ func cancel_pending_ability() -> void:
 		pending_building.queue_free()
 
 	pending_building = null
-	Input.set_default_cursor_shape(Input.CURSOR_ARROW)
+	ui.mouse_default_cursor_shape = Control.CURSOR_ARROW
 
 func _on_ui_production_cancel_requested(building: Entity, queue_index: int) -> void:
 	if building == null or not is_instance_valid(building) or world == null:
@@ -333,10 +373,10 @@ func _predict_remote_input(previous_input: Dictionary,ticks_since_real_input: in
 func _save_state() -> Dictionary:
 	return {
 		"spyleons": spyleons,
-		"upgrades": upgrades,
+		"upgrades": upgrades.duplicate(true),
 	}
 
 
 func _load_state(state: Dictionary) -> void:
 	spyleons = state.spyleons
-	upgrades = state.upgrades
+	upgrades = state.upgrades.duplicate(true)

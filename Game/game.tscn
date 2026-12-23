@@ -455,8 +455,8 @@ world = NodePath("..")
 [node name="UI" type="Control" parent="CanvasLayer" unique_id=856260640]
 layout_mode = 3
 anchors_preset = 0
-offset_right = 40.0
-offset_bottom = 40.0
+offset_right = 1162.0
+offset_bottom = 652.0
 script = ExtResource("7_eow3j")
 
 [node name="Panel" type="Panel" parent="CanvasLayer/UI" unique_id=481032050]

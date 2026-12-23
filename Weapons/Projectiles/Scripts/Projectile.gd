@@ -86,7 +86,8 @@ func _is_valid_target(world : World) -> bool:
 
 
 func _impact(world : World) -> void:
-	impact_effect.execute(source, target, weapon, world)
+	if is_instance_valid(source) and is_instance_valid(target):
+		impact_effect.execute(source, target, weapon, world)
 	_despawn(world)
 
 
