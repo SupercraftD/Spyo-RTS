@@ -1,5 +1,7 @@
 class_name Weapon extends Resource
 
+@export var weaponName : StringName
+
 @export var damage := 2
 @export var attack_range := 32.0
 @export var cooldown_ticks := 30

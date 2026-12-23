@@ -222,6 +222,16 @@ class QueueSlot extends Button:
 @onready var production_bar: ProgressBar = $Panel/Production/ProgressBar
 @onready var control_groups: HBoxContainer = $Panel/ControlGroups
 
+@onready var unit_scroll: Control = $Panel/ScrollContainer
+@onready var entity_details: Control = $Panel/EntityDetails
+@onready var entity_icon: TextureRect = $Panel/EntityDetails/DetailsRow/Icon
+@onready var entity_name: Label = $Panel/EntityDetails/DetailsRow/Stats/Name
+@onready var entity_health: Label = $Panel/EntityDetails/DetailsRow/Stats/Health
+@onready var entity_health_bar: ProgressBar = $Panel/EntityDetails/DetailsRow/Stats/HealthBar
+@onready var cells: HBoxContainer = $Panel/EntityDetails/DetailsRow/Stats/Cells
+@onready var cell_template: PanelContainer = $Panel/EntityDetails/DetailsRow/Stats/Cells/CellTemplate
+
+var _last_detail_entity: Entity
 var group_slots: Array[ControlGroupSlot] = []
 
 const HOTKEY_ACTIONS: PackedStringArray = [
@@ -263,6 +273,7 @@ func _process(_delta: float) -> void:
 	
 	_update_production_ui(current)
 	_update_control_groups(current)
+	_update_unit_details(current)
 	
 	if not _same_selection(current, _last_units):
 		rebuildUnitGrid(current)
@@ -274,6 +285,50 @@ func _process(_delta: float) -> void:
 				(child as AbilitySlot).update_unlocked(current[0], myplayer.world)
 
 		syncActiveAbility(_get_entity_active_ability(current[0]))
+
+func _update_unit_details(current : Array[Entity]):
+	var producer := _get_selected_producer(current)
+	unit_scroll.visible = current.size() > 1
+	entity_details.visible = current.size() == 1 and producer == null
+
+	if entity_details.visible:
+		var entity := current[0]
+		entity_icon.texture = entity.icon
+		entity_name.text = entity.unitName
+		entity_health.text = "Health: %d / %d" % [entity.hp, entity.maxhp]
+		entity_health_bar.max_value = maxf(float(entity.maxhp), 1.0)
+		entity_health_bar.value = entity.hp
+		
+		
+		if entity != _last_detail_entity:
+			_last_detail_entity = entity
+
+			for child in cells.get_children():
+				if child != cell_template:
+					child.queue_free()
+
+			if "weapons" in entity:
+				for weapon: Weapon in entity.weapons:
+					var cell: PanelContainer = cell_template.duplicate()
+					cell.visible = true
+					cell.get_node("Icon").texture = preload("res://assets/icons/attackicon.png")
+					cell.get_node("Value").text = str(weapon.damage)
+
+					var targets := ""
+					if weapon.can_target_units:
+						targets = "Units"
+					if weapon.can_target_buildings:
+						targets += ", " if targets != "" else ""
+						targets += "Buildings"
+
+					cell.tooltip_text = "%s\nDamage: %d\nRange: %.1f\nCooldown: %d ticks\nTargets: %s" % [
+						weapon.weaponName,
+						weapon.damage,
+						weapon.attack_range,
+						weapon.cooldown_ticks,
+						targets if targets != "" else "None"
+					]
+					cells.add_child(cell)
 
 func _update_control_groups(current: Array[Entity]) -> void:
 	for i in range(10):
@@ -371,6 +426,8 @@ func _get_selected_producer(current: Array[Entity]) -> Entity:
 	var b := ent
 	if not b.isProducer or (not b.finished if b is Building else false):
 		return null
+	if _get_production_entries(b).is_empty():
+		return null
 	return b
 
 func _get_production_entries(b: Entity) -> Array[Dictionary]:
@@ -423,6 +480,8 @@ func _update_production_ui(current: Array[Entity]) -> void:
 			var slot = QueueSlot.new(item["ability"])
 			slot.pressed.connect(_on_queue_slot_pressed.bind(producer, item.queue_idx))
 			production_hbox.add_child(slot)
+	
+	$Panel/Production/Label.text = producer.unitName
 
 	# Update progress bar for the first queued production item
 	if prod_entries.is_empty():

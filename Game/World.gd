@@ -495,7 +495,6 @@ func _on_building_destroyed(b : Building) -> void:
 			break
 	
 	if lostall:
-		print('goodbye')
 		getMyPlayer(b.team).upgrades[b.unitName] = false
 	
 	SyncManager.despawn(b)

@@ -5,6 +5,7 @@
 
 [resource]
 script = ExtResource("1_baqr8")
+weaponName = &"Mator Pound"
 damage = 16
 cooldown_ticks = 90
 effect = ExtResource("1_l4aj2")

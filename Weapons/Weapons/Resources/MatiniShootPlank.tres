@@ -11,6 +11,7 @@ metadata/_custom_type_script = "uid://buhmklfey6o1x"
 
 [resource]
 script = ExtResource("1_245af")
+weaponName = &"Plank Toss"
 damage = 8
 attack_range = 256.0
 cooldown_ticks = 60

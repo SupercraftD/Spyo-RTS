@@ -8,6 +8,7 @@
 [ext_resource type="Script" uid="uid://dv42lqwgpe7sy" path="res://Game/ui.gd" id="7_eow3j"]
 [ext_resource type="Script" uid="uid://c7agecqb3fks" path="res://Game/navigation.gd" id="7_hve3p"]
 [ext_resource type="Script" uid="uid://m7bkll5tmqwn" path="res://Game/camera.gd" id="8_j5wjh"]
+[ext_resource type="Texture2D" uid="uid://c8da5sdmuvrf4" path="res://assets/icons/attackmove.png" id="8_kul4i"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_fc0e3"]
 texture = ExtResource("2_e2o6t")
@@ -420,6 +421,12 @@ source_geometry_mode = 1
 source_geometry_group_name = &"navObstacles"
 agent_radius = 16.0
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_7gi1t"]
+bg_color = Color(0.16078432, 0.16078432, 0.16078432, 0.9411765)
+
+[sub_resource type="Theme" id="Theme_kul4i"]
+TooltipPanel/styles/panel = SubResource("StyleBoxFlat_7gi1t")
+
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hve3p"]
 corner_radius_top_left = 25
 corner_radius_top_right = 25
@@ -432,6 +439,23 @@ corner_radius_top_left = 25
 corner_radius_top_right = 25
 corner_radius_bottom_right = 25
 corner_radius_bottom_left = 25
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_kul4i"]
+bg_color = Color(0.6, 0.26583016, 0.2586676, 1)
+corner_radius_top_left = 25
+corner_radius_top_right = 25
+corner_radius_bottom_right = 25
+corner_radius_bottom_left = 25
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_buohc"]
+bg_color = Color(0.33059567, 0.6, 0.2887274, 1)
+corner_radius_top_left = 25
+corner_radius_top_right = 25
+corner_radius_bottom_right = 25
+corner_radius_bottom_left = 25
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_jm2k6"]
+bg_color = Color(0.17500001, 0.17500001, 0.17500001, 1)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_0wago"]
 bg_color = Color(0.43870643, 0.50446665, 0.6, 1)
@@ -457,6 +481,7 @@ layout_mode = 3
 anchors_preset = 0
 offset_right = 1162.0
 offset_bottom = 652.0
+theme = SubResource("Theme_kul4i")
 script = ExtResource("7_eow3j")
 
 [node name="Panel" type="Panel" parent="CanvasLayer/UI" unique_id=481032050]
@@ -475,14 +500,14 @@ offset_bottom = -1.0
 
 [node name="ScrollContainer" type="ScrollContainer" parent="CanvasLayer/UI/Panel" unique_id=1567957427]
 layout_mode = 0
-offset_left = 22.0
+offset_left = 230.0
 offset_top = 6.0
-offset_right = 740.0
+offset_right = 768.0
 offset_bottom = 174.0
 
 [node name="UnitGrid" type="GridContainer" parent="CanvasLayer/UI/Panel/ScrollContainer" unique_id=1035575744]
 layout_mode = 2
-columns = 9
+columns = 8
 
 [node name="AbilityGrid" type="GridContainer" parent="CanvasLayer/UI/Panel" unique_id=1993474338]
 layout_mode = 0
@@ -527,6 +552,77 @@ offset_bottom = 113.0
 theme_override_styles/background = SubResource("StyleBoxFlat_hve3p")
 theme_override_styles/fill = SubResource("StyleBoxFlat_mfdv2")
 show_percentage = false
+
+[node name="Label" type="Label" parent="CanvasLayer/UI/Panel/Production" unique_id=1874756546]
+layout_mode = 0
+offset_left = 3.0
+offset_top = -23.0
+offset_right = 232.0
+
+[node name="EntityDetails" type="PanelContainer" parent="CanvasLayer/UI/Panel" unique_id=336117417]
+layout_mode = 0
+offset_left = 230.0
+offset_top = 6.0
+offset_right = 768.0
+offset_bottom = 174.0
+
+[node name="DetailsRow" type="HBoxContainer" parent="CanvasLayer/UI/Panel/EntityDetails" unique_id=774658686]
+layout_mode = 2
+theme_override_constants/separation = 60
+alignment = 1
+
+[node name="Icon" type="TextureRect" parent="CanvasLayer/UI/Panel/EntityDetails/DetailsRow" unique_id=1772889513]
+custom_minimum_size = Vector2(64, 64)
+layout_mode = 2
+texture = ExtResource("8_kul4i")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Stats" type="VBoxContainer" parent="CanvasLayer/UI/Panel/EntityDetails/DetailsRow" unique_id=1912238910]
+custom_maximum_size = Vector2(-1, 125)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_constants/separation = 13
+alignment = 1
+
+[node name="Name" type="Label" parent="CanvasLayer/UI/Panel/EntityDetails/DetailsRow/Stats" unique_id=96240588]
+layout_mode = 2
+text = "<aton"
+horizontal_alignment = 1
+
+[node name="Health" type="Label" parent="CanvasLayer/UI/Panel/EntityDetails/DetailsRow/Stats" unique_id=20739985]
+layout_mode = 2
+text = "<aton"
+horizontal_alignment = 1
+
+[node name="HealthBar" type="ProgressBar" parent="CanvasLayer/UI/Panel/EntityDetails/DetailsRow/Stats" unique_id=496789980]
+custom_minimum_size = Vector2(350, 10)
+custom_maximum_size = Vector2(350, 10)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_styles/background = SubResource("StyleBoxFlat_kul4i")
+theme_override_styles/fill = SubResource("StyleBoxFlat_buohc")
+show_percentage = false
+
+[node name="Cells" type="HBoxContainer" parent="CanvasLayer/UI/Panel/EntityDetails/DetailsRow/Stats" unique_id=697997533]
+custom_minimum_size = Vector2(0, 30)
+layout_mode = 2
+alignment = 1
+
+[node name="CellTemplate" type="PanelContainer" parent="CanvasLayer/UI/Panel/EntityDetails/DetailsRow/Stats/Cells" unique_id=1647511847]
+visible = false
+custom_minimum_size = Vector2(30, 30)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_jm2k6")
+
+[node name="Icon" type="TextureRect" parent="CanvasLayer/UI/Panel/EntityDetails/DetailsRow/Stats/Cells/CellTemplate" unique_id=176454189]
+layout_mode = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Value" type="Label" parent="CanvasLayer/UI/Panel/EntityDetails/DetailsRow/Stats/Cells/CellTemplate" unique_id=913628408]
+visible = false
+layout_mode = 2
 
 [node name="GameOver" type="Panel" parent="CanvasLayer/UI" unique_id=1294301833]
 process_mode = 3
