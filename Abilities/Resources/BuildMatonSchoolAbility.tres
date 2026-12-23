@@ -5,7 +5,7 @@
 
 [resource]
 script = ExtResource("1_pf8ob")
-buildingScene = "MatonSchool"
+buildingScene = "Maton School"
 cost = 200
 time = 300
 buildIcon = ExtResource("1_jj8mh")

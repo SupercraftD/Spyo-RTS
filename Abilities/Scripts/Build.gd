@@ -112,6 +112,8 @@ func _get_build_position(unit : Unit, building : Building) -> Vector2:
 
 
 func requiredPrompt(unit : Entity, world : World) -> PROMPTS:
+	if not canExecute(unit, world):
+		return PROMPTS.NONE
 	return PROMPTS.BUILDING
 
 

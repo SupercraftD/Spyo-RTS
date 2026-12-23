@@ -21,7 +21,7 @@ func construct(world : World) -> void:
 
 	finished = false
 	construction_progress = 0
-	self_modulate = Color.BLACK
+	modulate = Color.BLACK
 	hp = 1
 
 	_create_construction_bar()
@@ -81,7 +81,12 @@ func advance_construction() -> void:
 
 func finish() -> void:
 	finished = true
-	self_modulate = Color.WHITE
+	modulate = Color.WHITE
+
+	var pteam := 2 if multiplayer.get_unique_id() != 1 else 1
+	if team != pteam and team != 0:
+		modulate = Color(1.0, 0.502, 0.388, 1.0)
+	
 	hp = maxhp
 
 	if is_instance_valid(construction_bar):

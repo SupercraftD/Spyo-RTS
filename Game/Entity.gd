@@ -11,7 +11,8 @@ class HealthBar extends ProgressBar:
 
 		global_position = entity.global_position + offset
 		value = entity.hp
-		visible = entity.hp != entity.maxhp
+		visible = entity.visible and entity.hp != entity.maxhp
+
 var health_bar: HealthBar
 
 func _create_health_bar():
@@ -68,6 +69,8 @@ var team := 1
 var weapon_cooldowns: Array[int] = []
 
 @export var isProducer := false
+
+@export var vision := 300.0
 
 func spawn():
 	hp = maxhp

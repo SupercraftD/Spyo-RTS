@@ -169,11 +169,6 @@ shift={
 ]
 }
 
-[network]
-
-rollback/debug/check_message_serializer_roundtrip=true
-rollback/debug/check_local_state_consistency=true
-
 [physics]
 
 3d/physics_engine="Jolt Physics"

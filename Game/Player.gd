@@ -5,6 +5,15 @@ class_name Player extends Node2D
 
 var team := 1
 
+var vision_rect: Rect2i
+var visible_cells: PackedInt64Array
+var explored_cells: PackedInt64Array
+var vision_cell_origin: Vector2
+var vision_cell_x_step: Vector2
+var vision_cell_y_step: Vector2
+var building_memory: Dictionary[int, Dictionary] = {}
+var building_memory_visuals: Dictionary[int, Building] = {}
+
 var spyleons = 1200
 
 var ctrlgrps : Dictionary[String, Array]= {}
@@ -85,6 +94,17 @@ func _ready():
 	
 	add_to_group("network_sync")
 	
+	vision_rect = world.tile_map.get_used_rect()
+
+	var tm := world.tile_map
+	vision_cell_origin = tm.to_global(tm.map_to_local(vision_rect.position))
+	vision_cell_x_step = tm.to_global(tm.map_to_local(vision_rect.position + Vector2i(1, 0))) - vision_cell_origin
+	vision_cell_y_step = tm.to_global(tm.map_to_local(vision_rect.position + Vector2i(0, 1))) - vision_cell_origin
+
+	var cell_count := vision_rect.size.x * vision_rect.size.y
+	visible_cells.resize((cell_count + 63) >> 6)
+	explored_cells.resize((cell_count + 63) >> 6)
+	
 	dragPanel.top_level = true
 	dragPanel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	dragPanel.visible = false
@@ -105,7 +125,140 @@ func _ready():
 	if ui != null:
 		ui.ability_selected.connect(_on_ui_ability_selected)
 		ui.production_cancel_requested.connect(_on_ui_production_cancel_requested)
+
+func updateVision() -> void:
+	visible_cells.fill(0)
+
+	for unit: Unit in world.allUnits:
+		if is_instance_valid(unit) and unit.team == team:
+			_addVision(unit, unit.global_position)
+
+	for building: Building in world.allBuildings:
+		if is_instance_valid(building) and building.team == team:
+			_addVision(building, building.global_position + Vector2(building.size) * 0.5)
 	
+	_updateBuildingMemory()
+
+func _addVision(entity: Entity, origin: Vector2) -> void:
+	if entity.vision <= 0:
+		return
+
+	var radius_sq := entity.vision * entity.vision
+	var x_step_sq := vision_cell_x_step.length_squared()
+	var normal := Vector2(-vision_cell_x_step.y, vision_cell_x_step.x) / sqrt(x_step_sq)
+	var offset := origin - vision_cell_origin
+	var row_distance := offset.dot(normal)
+	var row_step := vision_cell_y_step.dot(normal)
+
+	var first_y := maxi(vision_rect.position.y, vision_rect.position.y + ceili(minf((row_distance - entity.vision) / row_step, (row_distance + entity.vision) / row_step)))
+	var last_y := mini(vision_rect.end.y - 1, vision_rect.position.y + floori(maxf((row_distance - entity.vision) / row_step, (row_distance + entity.vision) / row_step)))
+
+	for y in range(first_y, last_y + 1):
+		var row_center := vision_cell_origin + vision_cell_y_step * (y - vision_rect.position.y)
+		var delta := origin - row_center
+		var projection := delta.dot(vision_cell_x_step) / x_step_sq
+		var perpendicular_sq := delta.length_squared() - projection * projection * x_step_sq
+
+		if perpendicular_sq > radius_sq:
+			continue
+
+		var half_width := sqrt(maxf(0.0, radius_sq - perpendicular_sq) / x_step_sq)
+		var first_x := maxi(vision_rect.position.x, vision_rect.position.x + ceili(projection - half_width))
+		var last_x := mini(vision_rect.end.x - 1, vision_rect.position.x + floori(projection + half_width))
+
+		if first_x > last_x:
+			continue
+
+		var first := (y - vision_rect.position.y) * vision_rect.size.x + first_x - vision_rect.position.x
+		var last := first + last_x - first_x
+		_setCellRange(visible_cells, first, last)
+		_setCellRange(explored_cells, first, last)
+func _setCellRange(bits: PackedInt64Array, first: int, last: int) -> void:
+	var first_word := first >> 6
+	var last_word := last >> 6
+	var first_bit := first & 63
+	var last_bit := last & 63
+
+	if first_word == last_word:
+		var mask := -1 << first_bit
+		if last_bit < 63:
+			mask &= (1 << (last_bit + 1)) - 1
+		bits[first_word] |= mask
+		return
+
+	bits[first_word] |= -1 << first_bit
+	for word in range(first_word + 1, last_word):
+		bits[word] = -1
+
+	if last_bit == 63:
+		bits[last_word] = -1
+	else:
+		bits[last_word] |= (1 << (last_bit + 1)) - 1
+
+func isCellVisible(cell: Vector2i) -> bool:
+	if not vision_rect.has_point(cell):
+		return false
+
+	var index := (cell.y - vision_rect.position.y) * vision_rect.size.x + cell.x - vision_rect.position.x
+	return (visible_cells[index >> 6] & (1 << (index & 63))) != 0
+
+func _isRectFootprintVisible(pos: Vector2, size: Vector2i) -> bool:
+	var tm := world.tile_map
+	var min_cell := tm.local_to_map(tm.to_local(pos))
+	var max_cell := tm.local_to_map(tm.to_local(pos + Vector2(size) - Vector2.ONE * 0.001))
+
+	for x in range(min_cell.x, max_cell.x + 1):
+		for y in range(min_cell.y, max_cell.y + 1):
+			var cell := Vector2i(x, y)
+			if not vision_rect.has_point(cell):
+				continue
+
+			var index := (y - vision_rect.position.y) * vision_rect.size.x + x - vision_rect.position.x
+			if (visible_cells[index >> 6] & (1 << (index & 63))) != 0:
+				return true
+
+	return false
+
+func _updateBuildingMemory() -> void:
+	for building in world.allBuildings:
+		if not is_instance_valid(building) or building.team == team:
+			continue
+
+		var is_visible := _isRectFootprintVisible(building.global_position, building.size)
+
+		if building.team != 0 and not is_visible:
+			continue
+		if building.team == 0 and building_memory.has(building.sim_id) and not is_visible:
+			continue
+
+		building_memory[building.sim_id] = {
+			"unit_name": str(building.unitName),
+			"position": building.global_position,
+			"size": building.size,
+			"team": building.team,
+			"finished": building.finished
+		}
+
+	for id in building_memory.keys():
+		if world.entities_by_id.has(id):
+			continue
+		var memory: Dictionary = building_memory[id]
+		if _isRectFootprintVisible(memory.position, memory.size):
+			building_memory.erase(id)
+
+
+func isVisible(pos: Vector2) -> bool:
+	var cell := world.tile_map.local_to_map(world.tile_map.to_local(pos))
+	return isCellVisible(cell)
+
+func isExplored(pos: Vector2) -> bool:
+	var cell := world.tile_map.local_to_map(world.tile_map.to_local(pos))
+	if not vision_rect.has_point(cell):
+		return false
+
+	var index := (cell.y - vision_rect.position.y) * vision_rect.size.x + cell.x - vision_rect.position.x
+	return (explored_cells[index >> 6] & (1 << (index & 63))) != 0
+
 func _process(_delta: float):
 	if lmbDown:
 		var curr := get_global_mouse_position()
@@ -129,6 +282,59 @@ func _process(_delta: float):
 		_overlay.queue_redraw()
 	elif _overlay.is_inside_tree():
 		_overlay.queue_redraw()
+	
+	if ui != null:
+		for unit in world.allUnits:
+			if is_instance_valid(unit) and not unit.is_queued_for_deletion() and unit.team != team:
+				unit.visible = isVisible(unit.global_position)
+		for building in world.allBuildings:
+			if not is_instance_valid(building) or building.is_queued_for_deletion() or building.team == team:
+				continue
+			building.visible = _isRectFootprintVisible(building.global_position, building.size)
+		_updateBuildingMemoryVisuals()
+		for projectile in world.allProjectiles:
+			if is_instance_valid(projectile) and not projectile.is_queued_for_deletion():
+				projectile.visible = isVisible(projectile.global_position)
+
+func _updateBuildingMemoryVisuals() -> void:
+	for id in building_memory_visuals.keys():
+		var memory: Dictionary = building_memory.get(id, {})
+		var visual: Building = building_memory_visuals[id]
+
+		if memory.is_empty() or _isRectFootprintVisible(memory.position, memory.size):
+			visual.visible = false
+			visual.queue_free()
+			building_memory_visuals.erase(id)
+			continue
+
+		visual.global_position = memory.position
+		visual.size = memory.size
+		visual.finished = memory.finished
+		visual.self_modulate = Color.WHITE if memory.finished else Color.BLACK
+
+	for id in building_memory:
+		var memory: Dictionary = building_memory[id]
+		if _isRectFootprintVisible(memory.position, memory.size) or building_memory_visuals.has(id):
+			continue
+
+		var scene := Registry.getPackedScene(memory.unit_name)
+		assert(scene != null, "Missing building scene: " + memory.unit_name)
+
+		var visual := scene.instantiate() as Building
+		visual.name = "Memory_%d" % id
+		visual.process_mode = Node.PROCESS_MODE_DISABLED
+		visual.team = memory.team
+		visual.unitName = StringName(memory.unit_name)
+		visual.size = memory.size
+		visual.finished = memory.finished
+		visual.modulate = Color.WHITE if memory.finished else Color.BLACK
+		if visual.modulate == Color.WHITE:
+			visual.modulate = Color(1.0, 0.502, 0.388, 1.0) if memory.team != 0 else Color.WHITE
+
+		get_parent().get_node("Everything").add_child(visual)
+		visual.global_position = memory.position
+		building_memory_visuals[id] = visual
+
 
 func _get_local_input() -> Dictionary:
 	var inputs = {}
@@ -144,7 +350,7 @@ func _get_local_input() -> Dictionary:
 	
 	if pending_building != null:
 		pending_building.global_position = get_global_mouse_position() - pending_building.size/2.0
-		if world.validBuildingSpot(pending_building.global_position, pending_building.size):
+		if world.validBuildingSpot(pending_building.global_position, pending_building.size, team):
 			pending_building.modulate = Color.GREEN 
 		else:
 			pending_building.modulate = Color.RED
@@ -157,7 +363,7 @@ func _get_local_input() -> Dictionary:
 			if not _is_over_panel(ui_panel):
 				lmbDown = true
 				lmbCorner = get_global_mouse_position()
-		elif world.validBuildingSpot(pending_building.global_position, pending_building.size):
+		elif world.validBuildingSpot(pending_building.global_position, pending_building.size, team):
 			handle_world_click(pending_building.global_position)
 			lmbDown = true
 			lmbCorner = get_global_mouse_position()
@@ -374,9 +580,15 @@ func _save_state() -> Dictionary:
 	return {
 		"spyleons": spyleons,
 		"upgrades": upgrades.duplicate(true),
+		"visible_cells": visible_cells.duplicate(),
+		"explored_cells": explored_cells.duplicate(),
+		"building_memory": building_memory.duplicate(true),
 	}
 
 
 func _load_state(state: Dictionary) -> void:
 	spyleons = state.spyleons
 	upgrades = state.upgrades.duplicate(true)
+	visible_cells = state.visible_cells.duplicate()
+	explored_cells = state.explored_cells.duplicate()
+	building_memory = state.building_memory.duplicate(true)

@@ -6,9 +6,12 @@
 [ext_resource type="Texture2D" uid="uid://wjakkepbsjco" path="res://assets/map/treee.png" id="4_fc0e3"]
 [ext_resource type="Texture2D" uid="uid://c3q3l10gufjy6" path="res://assets/map/watertile.png" id="5_7jktm"]
 [ext_resource type="Script" uid="uid://dv42lqwgpe7sy" path="res://Game/ui.gd" id="7_eow3j"]
+[ext_resource type="Texture2D" uid="uid://dblqhlspo5i4q" path="res://assets/map/explored.png" id="7_fsxsm"]
 [ext_resource type="Script" uid="uid://c7agecqb3fks" path="res://Game/navigation.gd" id="7_hve3p"]
+[ext_resource type="Texture2D" uid="uid://dvp16icm5lt00" path="res://assets/map/unexplored.png" id="8_glinl"]
 [ext_resource type="Script" uid="uid://m7bkll5tmqwn" path="res://Game/camera.gd" id="8_j5wjh"]
 [ext_resource type="Texture2D" uid="uid://c8da5sdmuvrf4" path="res://assets/icons/attackmove.png" id="8_kul4i"]
+[ext_resource type="Script" uid="uid://d0ygtdkdnf3t5" path="res://Game/fog.gd" id="9_glinl"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_fc0e3"]
 texture = ExtResource("2_e2o6t")
@@ -421,6 +424,18 @@ source_geometry_mode = 1
 source_geometry_group_name = &"navObstacles"
 agent_radius = 16.0
 
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_72g0p"]
+texture = ExtResource("7_fsxsm")
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_4lqr4"]
+texture = ExtResource("8_glinl")
+0:0/0 = 0
+
+[sub_resource type="TileSet" id="TileSet_kul4i"]
+sources/0 = SubResource("TileSetAtlasSource_72g0p")
+sources/1 = SubResource("TileSetAtlasSource_4lqr4")
+
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_7gi1t"]
 bg_color = Color(0.16078432, 0.16078432, 0.16078432, 0.9411765)
 
@@ -473,6 +488,11 @@ script = ExtResource("7_hve3p")
 world = NodePath("..")
 
 [node name="Everything" type="Node2D" parent="." unique_id=77297374]
+
+[node name="Fog" type="TileMapLayer" parent="." unique_id=1155275886]
+tile_map_data = PackedByteArray("AAAmAO3/AAAAAAAAAAA=")
+tile_set = SubResource("TileSet_kul4i")
+script = ExtResource("9_glinl")
 
 [node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=1020024156]
 

@@ -91,28 +91,31 @@ func destroyProjectile(projectile : Projectile) -> void:
 	assert(is_instance_valid(projectile))
 	SyncManager.despawn(projectile)
 
-func validBuildingSpot(pos : Vector2, size: Vector2i) -> bool:
+func validBuildingSpot(pos: Vector2, size: Vector2i, team: int) -> bool:
 	var rect := Rect2(pos, Vector2(size))
-
-	# Check building overlap
-	for b : Building in allBuildings:
-		var other_rect := Rect2(b.global_position, Vector2(b.size))
-		if rect.intersects(other_rect):
-			return false
-
-	# Check tile collisions
 	var tm := tile_map
+	var player := getMyPlayer(team)
+
 	var min_cell := tm.local_to_map(tm.to_local(pos))
 	var max_cell := tm.local_to_map(tm.to_local(pos + Vector2(size) - Vector2.ONE * 0.001))
 
 	for x in range(min_cell.x, max_cell.x + 1):
 		for y in range(min_cell.y, max_cell.y + 1):
-			var data := tm.get_cell_tile_data(Vector2i(x, y))
+			var cell := Vector2i(x, y)
+			if not player.isCellVisible(cell):
+				return false
 
+			var data := tm.get_cell_tile_data(cell)
 			if data == null or data.get_collision_polygons_count(0) > 0:
 				return false
 
+	for b: Building in allBuildings:
+		var other_rect := Rect2(b.global_position, Vector2(b.size))
+		if rect.intersects(other_rect):
+			return false
+
 	return true
+
 func validSpawnSpot(pos: Vector2, radius: float) -> bool:
 	# Check existing units.
 	for unit: Unit in allUnits:
@@ -221,6 +224,8 @@ func _network_process(__input: Dictionary):
 	for projectile in allProjectiles.duplicate():
 		if is_instance_valid(projectile) and projectile in allProjectiles:
 			projectile.tick(self)
+	p1.updateVision()
+	p2.updateVision()
 
 func commandEntity(entity : Entity, ability : Ability, details : Dictionary, clear : bool):
 	if clear:
@@ -408,6 +413,7 @@ func _ready():
 		p1.name = "Player1"
 		p1.set_multiplayer_authority(host_id)
 		$CanvasLayer/UI.myplayer = p1
+		$Fog.myplayer = p1
 		add_child(p1)
 		
 		p2 = Player.new(2, null,self,null)#$CanvasLayer/UI/Panel, self, $CanvasLayer/UI)
@@ -426,6 +432,7 @@ func _ready():
 		p2.set_multiplayer_authority(client_id)
 		p2.name = "Player2"
 		$CanvasLayer/UI.myplayer = p2
+		$Fog.myplayer = p2
 		add_child(p2)
 	
 	SyncManager.sync_started.connect(setupBuildings, CONNECT_ONE_SHOT)
@@ -467,6 +474,9 @@ func setupBuildings():
 
 	
 	$NavigationRegion2D.rebuild_navigation()
+	
+	p1.updateVision()
+	p2.updateVision()
 
 func _on_sync_stopped() -> void:
 	SyncManager.stop_logging()
@@ -512,14 +522,19 @@ func getMyPlayer(team : int) -> Player:
 		return p2
 
 
-func getAttackTargetAt(pos : Vector2, team : int) -> Entity:
-	for u : Unit in allUnits:
+func getAttackTargetAt(pos: Vector2, team: int) -> Entity:
+	var player := getMyPlayer(team)
 
+	for u: Unit in allUnits:
+		if u.team != team and not player.isVisible(u.global_position):
+			continue
 		if pos.distance_squared_to(u.global_position) <= (u.radius + 8.0) ** 2:
 			return u
 
-	for b : Building in allBuildings:
+	for b: Building in allBuildings:
 		if b is SpyleonDeposit:
+			continue
+		if b.team != team and not player._isRectFootprintVisible(b.global_position, b.size):
 			continue
 
 		var rect := Rect2(b.global_position, Vector2(b.size))
