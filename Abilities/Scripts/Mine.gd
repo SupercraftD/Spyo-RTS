@@ -316,7 +316,7 @@ func _get_dropoff_approach_point(unit : Unit, dropoff : TradeShip) -> Vector2:
 	return boundary + outward.normalized() * (unit.radius + DROP_OFF_CLEARANCE)
 
 
-func _count_active_miners(deposit : SpyleonDeposit, world : World) -> int:
+static func _count_active_miners(deposit : SpyleonDeposit, world : World) -> int:
 	var count := 0
 
 	for miner : Unit in world.allUnits:
@@ -334,7 +334,7 @@ func _count_active_miners(deposit : SpyleonDeposit, world : World) -> int:
 		if miner.currentAbilityDetails.get("deposit") == deposit:
 			count += 1
 
-	return maxi(1, count)
+	return count
 
 
 func requiredPrompt(unit : Entity, world : World) -> PROMPTS:

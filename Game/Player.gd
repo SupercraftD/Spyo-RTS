@@ -125,7 +125,9 @@ func _ready():
 	if ui != null:
 		ui.ability_selected.connect(_on_ui_ability_selected)
 		ui.production_cancel_requested.connect(_on_ui_production_cancel_requested)
-
+		var minimap := ui.get_node_or_null("Panel/Minimap") as Minimap
+		if minimap != null:
+			minimap.setup(self)
 func updateVision() -> void:
 	visible_cells.fill(0)
 
@@ -341,12 +343,7 @@ func _get_local_input() -> Dictionary:
 	if Input.is_action_just_pressed("right_click"):
 		if not _is_over_panel(ui_panel) and selectedUnits.size()>0:
 			inputs.rmb = get_global_mouse_position()
-			_move_pings.append(MovePing.new(get_global_mouse_position(), false))
-			
-			var first := selectedUnits[0]
-			var ma = first.abilities.find_custom(func(x):return x.takesRightClick)
-			if ma != -1:
-				pendingCommands.append([team, first.abilities[ma], selectedUnits, {targetPos = get_global_mouse_position()}, false if Input.is_action_pressed("chain_commands") else first.abilities[ma].defaultClear])
+			handle_right_click(inputs.rmb)
 	
 	if pending_building != null:
 		pending_building.global_position = get_global_mouse_position() - pending_building.size/2.0
@@ -460,6 +457,14 @@ func _get_local_input() -> Dictionary:
 		"cancels":cancellist
 	}
 
+func handle_right_click(pos: Vector2) -> void:
+	if selectedUnits.is_empty(): return
+	_move_pings.append(MovePing.new(pos, false))
+	var first := selectedUnits[0]
+	var ma := first.abilities.find_custom(func(x): return x.takesRightClick)
+	if ma != -1:
+		pendingCommands.append([team, first.abilities[ma], selectedUnits, {targetPos = pos}, false if Input.is_action_pressed("chain_commands") else first.abilities[ma].defaultClear])
+
 func processNewSelection(selected : Array[Entity], withinSelectionOnly = false):
 	if Input.is_action_pressed("ctrl"):
 		if len(selected)==1:
@@ -480,8 +485,6 @@ func processNewSelection(selected : Array[Entity], withinSelectionOnly = false):
 			else:
 				for x in selectedUnits:
 					if x.team != targetType.team or x.unitName != targetType.unitName: continue
-					if not get_viewport().get_visible_rect().has_point(get_viewport().get_canvas_transform() * x.global_position):
-						continue
 					selected.append(x)
 	
 	if Input.is_action_pressed("shift"):
@@ -539,7 +542,7 @@ func _on_ui_ability_selected(ability: Ability) -> void:
 func handle_world_click(world_pos: Vector2) -> void:
 	if pending_ability == null or world == null:
 		return
-	_move_pings.append(MovePing.new(get_global_mouse_position(), pending_ability is AttackAbility))
+	_move_pings.append(MovePing.new(world_pos, pending_ability is AttackAbility))
 	
 	
 	var ability := pending_ability

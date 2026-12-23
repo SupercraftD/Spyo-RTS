@@ -1,17 +1,20 @@
 class_name SpyleonDeposit extends Building
 
-@export var remaining_spyleons: int = 1500
-@export var optimal_workers: int = 8
-@export var base_yield: int = 5
+@export var remaining_spyleons: int = 3200
+@export var optimal_workers: int = 12
+@export var base_yield: int = 7
 @export var harvest_ticks: int = 90
 @export var perimeter_spacing: float = 24.0
 @export var perimeter_clearance: float = 22.0 # worker_radius + 4.0
 
+var world : World
+
 var _perimeter_points: PackedVector2Array = PackedVector2Array()
 
-func construct(world : World) :
-	super.construct(world)
-	rebuild_perimeter_points(world)
+func construct(w : World) :
+	super.construct(w)
+	rebuild_perimeter_points(w)
+	world = w
 
 func get_saturation_yield(active_miners: int) -> int:
 	if remaining_spyleons <= 0 or active_miners <= 0:
@@ -137,7 +140,8 @@ func _count_nearby_miners( pt: Vector2, world: World, exclude_unit: Unit = null)
 func _process(_delta):
 	if remaining_spyleons <= 0:
 		modulate = Color(0,0,0,0.5)
-
+	else:
+		$Label.text = "Workers: %d/%d" % [MineAbility._count_active_miners(self, world),optimal_workers]
 func _save_state() -> Dictionary:
 	var state := super._save_state()
 	state.remaining_spyleons = remaining_spyleons
