@@ -7,7 +7,7 @@
 script = ExtResource("1_aj332")
 upgrade = &"evolveMatini"
 cost = 200
-time = 400
+time = 250
 trainIcon = ExtResource("2_mnbp2")
 icon = ExtResource("2_mnbp2")
 name = &"Research Evolve Matini"

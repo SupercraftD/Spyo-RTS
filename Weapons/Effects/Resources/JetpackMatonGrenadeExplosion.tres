@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="AreaDamageEffect" format=3 uid="uid://dg4e26dxevr0g"]
+
+[ext_resource type="Script" uid="uid://cug88c2xaf1vv" path="res://Weapons/Effects/Scripts/AreaDamage.gd" id="1_8312n"]
+[ext_resource type="PackedScene" uid="uid://d2y35h68c18a6" path="res://assets/effects/jetpackmatongrenadeboom.tscn" id="2_63smw"]
+
+[resource]
+script = ExtResource("1_8312n")
+radius = 16.0
+visualImpactEffect = ExtResource("2_63smw")
+metadata/_custom_type_script = "uid://cug88c2xaf1vv"

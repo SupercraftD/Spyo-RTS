@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="Weapon" format=3 uid="uid://c7454y0ixsqyn"]
+
+[ext_resource type="Script" uid="uid://dfebh4vbxr6rk" path="res://Weapons/Weapons/Scripts/Weapon.gd" id="1_8g0kx"]
+[ext_resource type="PackedScene" uid="uid://ctg46j5d513vp" path="res://Weapons/Projectiles/Scenes/JetpackMatonGrenade.tscn" id="1_tdysq"]
+[ext_resource type="Script" uid="uid://buhmklfey6o1x" path="res://Weapons/Effects/Scripts/ProjectileEffect.gd" id="2_ovn51"]
+
+[sub_resource type="Resource" id="Resource_j0yqc"]
+script = ExtResource("2_ovn51")
+projectile_scene = ExtResource("1_tdysq")
+metadata/_custom_type_script = "uid://buhmklfey6o1x"
+
+[resource]
+script = ExtResource("1_8g0kx")
+weaponName = &"Grenade Drop"
+damage = 6
+attack_range = 48.0
+cooldown_ticks = 60
+effect = SubResource("Resource_j0yqc")
+metadata/_custom_type_script = "uid://dfebh4vbxr6rk"

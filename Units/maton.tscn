@@ -57,6 +57,7 @@ radius = 9.0
 script = ExtResource("1_3egmq")
 radius = 9
 anim = NodePath("Sprite")
+maxhp = 30
 abilities = Array[ExtResource("2_e5vbc")]([ExtResource("3_4ljnv"), ExtResource("4_yq7th"), ExtResource("5_2i02o"), ExtResource("6_y0lo8"), ExtResource("6_pqnft"), ExtResource("9_ljtg0"), ExtResource("10_qjinm"), ExtResource("11_a3cb0"), ExtResource("13_aq3aj"), ExtResource("8_ubgg0"), ExtResource("12_j7tir")])
 unitName = &"Maton"
 icon = ExtResource("1_ehkvr")

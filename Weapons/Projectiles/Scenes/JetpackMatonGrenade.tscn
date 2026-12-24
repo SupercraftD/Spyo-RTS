@@ -1,0 +1,15 @@
+[gd_scene format=3 uid="uid://ctg46j5d513vp"]
+
+[ext_resource type="Script" uid="uid://coxgdnl01om2p" path="res://Weapons/Projectiles/Scripts/Projectile.gd" id="1_krcv3"]
+[ext_resource type="Texture2D" uid="uid://cjgtxulkbx5yk" path="res://assets/effects/jetpackmatongrenade.png" id="2_d62mr"]
+[ext_resource type="Resource" uid="uid://dg4e26dxevr0g" path="res://Weapons/Effects/Resources/JetpackMatonGrenadeExplosion.tres" id="2_lvavy"]
+
+[node name="JetpackMatonGrenade" type="Node2D" unique_id=625163925]
+script = ExtResource("1_krcv3")
+impact_effect = ExtResource("2_lvavy")
+metadata/_custom_type_script = "uid://coxgdnl01om2p"
+
+[node name="Jetpackmatongrenade" type="Sprite2D" parent="." unique_id=695146355]
+texture_filter = 1
+scale = Vector2(1.0859375, 1.0859375)
+texture = ExtResource("2_d62mr")

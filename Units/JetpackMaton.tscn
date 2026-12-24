@@ -5,6 +5,10 @@
 [ext_resource type="Script" uid="uid://bgcn1bj0erk1s" path="res://Abilities/Scripts/Ability.gd" id="2_lqin8"]
 [ext_resource type="Resource" uid="uid://bt8fqd2f2vxtr" path="res://Abilities/Resources/MoveAbility.tres" id="3_7bh03"]
 [ext_resource type="Resource" uid="uid://cch3nbibqdyb6" path="res://Abilities/Resources/StopAbility.tres" id="4_wo53o"]
+[ext_resource type="Resource" uid="uid://dcnouleoqujpp" path="res://Abilities/Resources/AttackAbility.tres" id="5_sc15h"]
+[ext_resource type="Resource" uid="uid://bluely0uplymn" path="res://Abilities/Resources/AttackMoveAbility.tres" id="6_oh8iu"]
+[ext_resource type="Script" uid="uid://dfebh4vbxr6rk" path="res://Weapons/Weapons/Scripts/Weapon.gd" id="6_wo53o"]
+[ext_resource type="Resource" uid="uid://c7454y0ixsqyn" path="res://Weapons/Weapons/Resources/JetpackMatonGrenades.tres" id="7_gb54r"]
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_guwfi"]
 animations = [{
@@ -23,13 +27,14 @@ radius = 8.0
 [node name="JetpackMaton" type="Node2D" unique_id=578789898 node_paths=PackedStringArray("anim")]
 script = ExtResource("1_guwfi")
 radius = 9
-speed = 8
+speed = 4
 accelTicks = 20.0
 anim = NodePath("AnimatedSprite2D")
-maxhp = 20
-abilities = Array[ExtResource("2_lqin8")]([ExtResource("3_7bh03"), ExtResource("4_wo53o")])
+maxhp = 30
+abilities = Array[ExtResource("2_lqin8")]([ExtResource("3_7bh03"), ExtResource("4_wo53o"), ExtResource("5_sc15h"), null, null, ExtResource("6_oh8iu")])
 unitName = &"Jetpack Maton"
 icon = ExtResource("2_bu8bp")
+weapons = Array[ExtResource("6_wo53o")]([ExtResource("7_gb54r")])
 isFlying = true
 metadata/_custom_type_script = "uid://bjoh8y147kpsl"
 
