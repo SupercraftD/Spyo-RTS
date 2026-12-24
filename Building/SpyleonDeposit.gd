@@ -140,8 +140,7 @@ func _count_nearby_miners( pt: Vector2, world: World, exclude_unit: Unit = null)
 func _process(_delta):
 	if remaining_spyleons <= 0:
 		modulate = Color(0,0,0,0.5)
-	else:
-		$Label.text = "Workers: %d/%d" % [MineAbility._count_active_miners(self, world),optimal_workers]
+	$Label.text = "Workers: %d/%d" % [MineAbility._count_active_miners(self, world),optimal_workers]
 func _save_state() -> Dictionary:
 	var state := super._save_state()
 	state.remaining_spyleons = remaining_spyleons

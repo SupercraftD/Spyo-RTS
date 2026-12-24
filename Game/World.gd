@@ -10,6 +10,11 @@ var p1 : Player
 var p2 : Player
 
 @onready var tile_map : TileMapLayer = $TileMapLayer
+@onready var elevation_map: TileMapLayer = $Elevation
+
+func getElevation(cell: Vector2i) -> int:
+	return maxi(elevation_map.get_cell_source_id(cell), 0)
+
 
 var _next_sim_id: int = 1
 var entities_by_id: Dictionary = {}
@@ -106,7 +111,7 @@ func validBuildingSpot(pos: Vector2, size: Vector2i, team: int) -> bool:
 				return false
 
 			var data := tm.get_cell_tile_data(cell)
-			if data == null or data.get_collision_polygons_count(0) > 0:
+			if data == null or data.get_collision_polygons_count(0) > 0 or data.get_custom_data("is_ramp"):
 				return false
 
 	for b: Building in allBuildings:
@@ -401,7 +406,7 @@ func issue_ability(pid: int, ability: Ability, entities: Array[Entity], details:
 			commandEntity(entity, ability, details.duplicate(), clear)
 
 func _ready():
-	
+	$CanvasLayer.visible = true
 	add_to_group("network_sync")
 	
 	# Tube assigns ID 1 to the host. The client gets a unique dynamic ID.
@@ -466,11 +471,11 @@ func setupBuildings():
 	#print("Rollback log: ", ProjectSettings.globalize_path(log_path))
 	####
 	
-	spawn_building(preload("res://Building/SpyleonDeposit.tscn"), Vector2(242,499), 0)
-	spawn_building(preload("res://Building/tradeship.tscn"), Vector2(221,232), 1)
+	spawn_building(preload("res://Building/SpyleonDeposit.tscn"), Vector2(580,98), 0)
+	spawn_building(preload("res://Building/tradeship.tscn"), Vector2(181,83), 1)
 	
-	spawn_building(preload("res://Building/SpyleonDeposit.tscn"), Vector2(1095,410), 0)
-	spawn_building(preload("res://Building/tradeship.tscn"), Vector2(1076,671), 2)
+	spawn_building(preload("res://Building/SpyleonDeposit.tscn"), Vector2(780,796), 0)
+	spawn_building(preload("res://Building/tradeship.tscn"), Vector2(1116,788), 2)
 
 	
 	$NavigationRegion2D.rebuild_navigation()

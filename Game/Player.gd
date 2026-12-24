@@ -14,7 +14,10 @@ var vision_cell_y_step: Vector2
 var building_memory: Dictionary[int, Dictionary] = {}
 var building_memory_visuals: Dictionary[int, Building] = {}
 
-var spyleons = 1200
+var elevation_masks: Array[PackedInt64Array] = []
+var max_elevation := 3
+
+var spyleons = 200
 
 var ctrlgrps : Dictionary[String, Array]= {}
 
@@ -105,6 +108,19 @@ func _ready():
 	visible_cells.resize((cell_count + 63) >> 6)
 	explored_cells.resize((cell_count + 63) >> 6)
 	
+	for level in range(max_elevation + 1):
+		var bits := PackedInt64Array()
+		bits.resize((cell_count + 63) >> 6)
+		elevation_masks.append(bits)
+
+	for y in range(vision_rect.position.y, vision_rect.end.y):
+		for x in range(vision_rect.position.x, vision_rect.end.x):
+			var index := (y - vision_rect.position.y) * vision_rect.size.x + x - vision_rect.position.x
+			var word := index >> 6
+			var bit := 1 << (index & 63)
+			for level in range(world.getElevation(Vector2i(x, y)), elevation_masks.size()):
+				elevation_masks[level][word] |= bit
+	
 	dragPanel.top_level = true
 	dragPanel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	dragPanel.visible = false
@@ -151,6 +167,7 @@ func _addVision(entity: Entity, origin: Vector2) -> void:
 	var offset := origin - vision_cell_origin
 	var row_distance := offset.dot(normal)
 	var row_step := vision_cell_y_step.dot(normal)
+	var elevation := world.getElevation(world.tile_map.local_to_map(world.tile_map.to_local(origin)))
 
 	var first_y := maxi(vision_rect.position.y, vision_rect.position.y + ceili(minf((row_distance - entity.vision) / row_step, (row_distance + entity.vision) / row_step)))
 	var last_y := mini(vision_rect.end.y - 1, vision_rect.position.y + floori(maxf((row_distance - entity.vision) / row_step, (row_distance + entity.vision) / row_step)))
@@ -173,29 +190,19 @@ func _addVision(entity: Entity, origin: Vector2) -> void:
 
 		var first := (y - vision_rect.position.y) * vision_rect.size.x + first_x - vision_rect.position.x
 		var last := first + last_x - first_x
-		_setCellRange(visible_cells, first, last)
-		_setCellRange(explored_cells, first, last)
-func _setCellRange(bits: PackedInt64Array, first: int, last: int) -> void:
-	var first_word := first >> 6
-	var last_word := last >> 6
-	var first_bit := first & 63
-	var last_bit := last & 63
+		var first_word := first >> 6
+		var last_word := last >> 6
 
-	if first_word == last_word:
-		var mask := -1 << first_bit
-		if last_bit < 63:
-			mask &= (1 << (last_bit + 1)) - 1
-		bits[first_word] |= mask
-		return
+		for word in range(first_word, last_word + 1):
+			var mask := -1
+			if word == first_word:
+				mask &= -1 << (first & 63)
+			if word == last_word and (last & 63) < 63:
+				mask &= (1 << ((last & 63) + 1)) - 1
 
-	bits[first_word] |= -1 << first_bit
-	for word in range(first_word + 1, last_word):
-		bits[word] = -1
-
-	if last_bit == 63:
-		bits[last_word] = -1
-	else:
-		bits[last_word] |= (1 << (last_bit + 1)) - 1
+			var allowed := mask & elevation_masks[elevation][word]
+			visible_cells[word] |= allowed
+			explored_cells[word] |= allowed
 
 func isCellVisible(cell: Vector2i) -> bool:
 	if not vision_rect.has_point(cell):
