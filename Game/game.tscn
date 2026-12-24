@@ -551,7 +551,6 @@ tile_map_data = PackedByteArray("AAAJAAkAAQAAAAAAAAAJAAoAAQAAAAAAAAAJAAsAAQAAAAA
 tile_set = SubResource("TileSet_33n3b")
 
 [node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=1020024156]
-visible = false
 
 [node name="UI" type="Control" parent="CanvasLayer" unique_id=856260640]
 layout_mode = 3
@@ -746,6 +745,20 @@ offset_top = 106.0
 offset_right = 147.0
 offset_bottom = 137.0
 text = "Return"
+
+[node name="Error" type="Label" parent="CanvasLayer/UI" unique_id=188290938]
+visible = false
+layout_mode = 0
+offset_left = 74.0
+offset_top = 270.0
+offset_right = 980.0
+offset_bottom = 456.0
+theme_override_colors/font_color = Color(0.73125, 0.12381938, 0.07576458, 1)
+theme_override_constants/outline_size = 2
+theme_override_font_sizes/font_size = 20
+text = "Missing minerals"
+horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="Camera2D" type="Camera2D" parent="." unique_id=1440736091]
 zoom = Vector2(1.5, 1.5)

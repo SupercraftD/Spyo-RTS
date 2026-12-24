@@ -179,9 +179,23 @@ class AbilitySlot extends Button:
 		if _ability == null:
 			return
 		var unlocked := _ability.unlocked(unit, world)
-		disabled = not unlocked
-		modulate = Color.WHITE if unlocked else Color(0.55, 0.55, 0.55)
+		#disabled = not unlocked
+		modulate = Color.WHITE if unlocked else Color(0.413, 0.413, 0.413, 0.612)
+		
+		var missing := get_missing_prereqs(_ability, unit, world)
+		tooltip_text = _ability.name if "name" in _ability and _ability.name != "" else _ability.get_class()
+		if not unlocked:
+			tooltip_text += "\nRequires:\n- " + "\n- ".join(missing) if not missing.is_empty() else "\nRequirements not met"
 
+	static func get_missing_prereqs(ability: Ability, unit: Entity, world: World) -> PackedStringArray:
+		var missing := PackedStringArray()
+		if "prereqs" in ability:
+			var player := world.getMyPlayer(unit.team)
+			for prereq in ability.prereqs:
+				if not player.upgrades.get(prereq, false):
+					missing.append(prereq.capitalize())
+		return missing
+	
 	static func _get_action_key_label(action_name: String) -> String:
 		if action_name == "" or not InputMap.has_action(action_name):
 			return ""
@@ -231,6 +245,9 @@ class QueueSlot extends Button:
 @onready var cells: HBoxContainer = $Panel/EntityDetails/DetailsRow/Stats/Cells
 @onready var cell_template: PanelContainer = $Panel/EntityDetails/DetailsRow/Stats/Cells/CellTemplate
 
+@onready var error_dialog : Label  = $Error
+var error_timer : float = 0
+
 var _last_detail_entity: Entity
 var group_slots: Array[ControlGroupSlot] = []
 
@@ -275,6 +292,11 @@ func _process(_delta: float) -> void:
 	_update_control_groups(current)
 	_update_unit_details(current)
 	
+	if error_timer>0:
+		error_timer-=_delta
+	else:
+		error_dialog.visible = false
+	
 	if not _same_selection(current, _last_units):
 		rebuildUnitGrid(current)
 		rebuildAbilityGrid(current)
@@ -314,19 +336,22 @@ func _update_unit_details(current : Array[Entity]):
 					cell.get_node("Icon").texture = preload("res://assets/icons/attackicon.png")
 					cell.get_node("Value").text = str(weapon.damage)
 
-					var targets := ""
-					if weapon.can_target_units:
-						targets = "Units"
-					if weapon.can_target_buildings:
-						targets += ", " if targets != "" else ""
-						targets += "Buildings"
+					var targets := PackedStringArray()
+					if weapon.can_target_units and weapon.can_target_ground:
+						targets.append("Ground Units")
+					if weapon.can_target_units and weapon.can_target_air:
+						targets.append("Air Units")
+					if weapon.can_target_buildings and weapon.can_target_ground:
+						targets.append("Ground Buildings")
+					if weapon.can_target_buildings and weapon.can_target_air:
+						targets.append("Air Buildings")
 
 					cell.tooltip_text = "%s\nDamage: %d\nRange: %.1f\nCooldown: %d ticks\nTargets: %s" % [
 						weapon.weaponName,
 						weapon.damage,
 						weapon.attack_range,
 						weapon.cooldown_ticks,
-						targets if targets != "" else "None"
+						", ".join(targets) if not targets.is_empty() else "None"
 					]
 					cells.add_child(cell)
 
@@ -386,9 +411,34 @@ func rebuildAbilityGrid(current) -> void:
 		ability_grid.add_child(btn)
 		_grid_abilities.append(ab)
 
+func canAffordAbility(ability: Ability) -> bool:
+	if not (ability is BuildAbility or ability is ProduceAbility):
+		return true
+
+	if myplayer.spyleons >= ability.cost:
+		return true
+
+	error_dialog.text = "Not enough Spyleons"
+	error_dialog.visible = true
+	error_timer = 2
+	return false
+
 func _on_ability_button_pressed(ability: Ability) -> void:
-	if myplayer.selectedUnits.is_empty() or not is_instance_valid(myplayer.selectedUnits[0]) or not ability.unlocked(myplayer.selectedUnits[0], myplayer.world):
+	if myplayer.selectedUnits.is_empty() or not is_instance_valid(myplayer.selectedUnits[0]):
 		return
+	
+	var unit := myplayer.selectedUnits[0]
+
+	if not ability.unlocked(unit, myplayer.world):
+		var missing := AbilitySlot.get_missing_prereqs(ability, unit, myplayer.world)
+		error_dialog.visible = true
+		error_dialog.text = "Requires:\n- " + "\n- ".join(missing) if not missing.is_empty() else "Requirements not met."
+		error_timer = 2
+		return
+	
+	if not canAffordAbility(ability):
+		return
+	
 	if ability is MenuAbility:
 		
 		for child in ability_grid.get_children():

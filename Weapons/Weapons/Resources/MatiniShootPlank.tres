@@ -15,5 +15,6 @@ weaponName = &"Plank Toss"
 damage = 8
 attack_range = 256.0
 cooldown_ticks = 60
+can_target_air = true
 effect = SubResource("Resource_qjinm")
 metadata/_custom_type_script = "uid://dfebh4vbxr6rk"

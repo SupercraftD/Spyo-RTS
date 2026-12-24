@@ -21,7 +21,9 @@ func execute(source : Entity, target : Entity, weapon : Weapon, world : World) -
 			continue
 		if not affect_allies and unit.team == source.team:
 			continue
-
+		if not weapon.canTarget(unit):
+			continue
+		
 		var distance := impact_pos.distance_to(unit.global_position) - unit.radius
 
 		if distance <= radius:
@@ -33,6 +35,8 @@ func execute(source : Entity, target : Entity, weapon : Weapon, world : World) -
 		if building is SpyleonDeposit:
 			continue
 		if not affect_allies and building.team == source.team:
+			continue
+		if not weapon.canTarget(building):
 			continue
 
 		var rect := Rect2(building.global_position, Vector2(building.size))

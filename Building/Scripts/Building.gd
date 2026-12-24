@@ -15,6 +15,7 @@ var construction_time := 600
 
 var construction_bar : ProgressBar
 
+var realvision
 
 func construct(world : World) -> void:
 	construction_started.emit(self)
@@ -23,7 +24,9 @@ func construct(world : World) -> void:
 	construction_progress = 0
 	modulate = Color.BLACK
 	hp = 1
-
+	realvision = vision
+	vision = 0
+	
 	_create_construction_bar()
 	
 
@@ -88,6 +91,7 @@ func finish() -> void:
 		modulate = Color(1.0, 0.502, 0.388, 1.0)
 	
 	hp = maxhp
+	vision = realvision
 
 	if is_instance_valid(construction_bar):
 		construction_bar.queue_free()

@@ -1,10 +1,17 @@
-@abstract class_name TrainUnitAbility extends ProduceAbility
+class_name TrainUnitAbility extends ProduceAbility
 
-func spawnUnit(unitScene: PackedScene, building: Building, world: World, unitRadius: float) -> Unit:
+@export var unit_name : StringName
+@export var unit_radius : float
+@export var is_flying : bool 
+
+func finish(unit : Entity, world : World, details : Dictionary) -> void:
+	spawnUnit(Registry.getPackedScene(unit_name), unit as Building,world, unit_radius, is_flying)
+
+func spawnUnit(unitScene: PackedScene, building: Building, world: World, unitRadius: float, unitFlying :bool) -> Unit:
 	if unitScene == null or building == null or world == null:
 		return null
 	
-	var spawn_pos = _get_spawn_pos(building, world, unitRadius)
+	var spawn_pos = _get_spawn_pos(building, world, unitRadius,unitFlying)
 	if spawn_pos == null:
 		return null
 	
@@ -15,7 +22,7 @@ func spawnUnit(unitScene: PackedScene, building: Building, world: World, unitRad
 	
 	return unit
 
-func _get_spawn_pos(building: Building, world: World, unit_radius: float) -> Variant:
+func _get_spawn_pos(building: Building, world: World, unit_radius: float, unitFlying: bool) -> Variant:
 	var counter := building.train_unit_spawn_counter
 	building.train_unit_spawn_counter+=1
 	
@@ -51,7 +58,7 @@ func _get_spawn_pos(building: Building, world: World, unit_radius: float) -> Var
 			)
 
 		for candidate in candidates:
-			if world.validSpawnSpot(candidate, unit_radius):
+			if world.validSpawnSpot(candidate, unit_radius, unitFlying):
 				return candidate
 
 	return null

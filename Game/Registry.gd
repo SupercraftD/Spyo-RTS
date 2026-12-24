@@ -1,11 +1,13 @@
 class_name Registry extends Resource
 
-static var scenes : Dictionary[String, String] = {
-	"maton":"res://Units/maton.tscn",
-	"tradeship":"res://Building/tradeship.tscn",
-	"spyleon deposit":"res://Building/SpyleonDeposit.tscn",
-	"maton school":"res://Building/maton_school.tscn",
-	"matini":"res://Units/matini.tscn"
+static var scenes : Dictionary[String, PackedScene] = {
+	"maton":preload("res://Units/maton.tscn"),
+	"tradeship":preload("res://Building/tradeship.tscn"),
+	"spyleon deposit":preload("res://Building/SpyleonDeposit.tscn"),
+	"maton school":preload("res://Building/maton_school.tscn"),
+	"matini":preload("res://Units/matini.tscn"),
+	"maton flight school":preload("res://Building/MatonFlightSchool.tscn"),
+	"jetpack maton":preload("res://Units/JetpackMaton.tscn")
 }
 static func getPackedScene(name : String) -> PackedScene:
-	return load(scenes[name.to_lower()])
+	return scenes[name.to_lower()]

@@ -9,11 +9,21 @@ class_name Weapon extends Resource
 @export var can_target_units := true
 @export var can_target_buildings := true
 
+@export var can_target_air := false
+@export var can_target_ground := true
+
 @export var effect : WeaponEffect
 
 func canTarget(target : Entity) -> bool:
 	if target is Unit:
-		return can_target_units
+		if not target.isFlying:
+			return can_target_units and can_target_ground
+		else:
+			return can_target_units and can_target_air
 	if target is Building:
-		return can_target_buildings
+		if not target.isFlying:
+			return can_target_buildings and can_target_ground
+		else:
+			return can_target_buildings and can_target_air
+	
 	return false

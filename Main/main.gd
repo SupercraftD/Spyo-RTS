@@ -5,6 +5,11 @@ extends Control
 @onready var session_id_input: LineEdit = $Menu/Session
 @onready var game_container: Node2D = $GameContainer
 
+var client_peer_id := -1
+var host_ready := false
+var client_ready_received := false
+var sync_start_requested := false
+
 # The rollback netcode needs a serializer to pack input dictionaries into bytes.
 # DummyMessageSerializer is slow but accepts any arbitrary dictionary for prototyping.
 const DummyMessageSerializer = preload("res://addons/godot-rollback-netcode/MessageSerializer.gd")
@@ -43,11 +48,10 @@ func _on_session_joined():
 	status_label.text = "Joined! Waiting for WebRTC peer connection..."
 
 func _on_peer_connected(peer_id: int):
-	# Pass the connected peer to the Rollback SyncManager
 	SyncManager.add_peer(peer_id)
-	
-	# Only the host initiates the game logic phase
+
 	if multiplayer.is_server():
+		client_peer_id = peer_id
 		status_label.text = "Peer connected! Starting game..."
 		rpc("start_game")
 
@@ -58,14 +62,35 @@ func _on_peer_disconnected(_peer_id: int):
 # This reliably fires on both instances at exactly the same time over the network
 @rpc("call_local", "authority", "reliable")
 func start_game():
-	$Menu.hide() # Hide menu
-	
+	$Menu.hide()
+
 	var game_scene = preload("res://Game/game.tscn").instantiate()
 	game_container.add_child(game_scene)
 	game_scene.cut_connections.connect(cutConnections)
+
+	if multiplayer.is_server():
+		host_ready = true
+		_try_start_sync()
+	else:
+		rpc_id(1, "client_ready")
 
 func cutConnections():
 	if multiplayer.is_server() and SyncManager.started:
 		SyncManager.stop()
 	SyncManager.clear_peers()
 	tube_client.leave_session()
+
+@rpc("any_peer", "reliable")
+func client_ready():
+	if not multiplayer.is_server() or multiplayer.get_remote_sender_id() != client_peer_id:
+		return
+
+	client_ready_received = true
+	_try_start_sync()
+
+func _try_start_sync():
+	if not multiplayer.is_server() or not host_ready or not client_ready_received or sync_start_requested:
+		return
+
+	sync_start_requested = true
+	SyncManager.start()

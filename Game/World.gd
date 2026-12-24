@@ -111,7 +111,7 @@ func validBuildingSpot(pos: Vector2, size: Vector2i, team: int) -> bool:
 				return false
 
 			var data := tm.get_cell_tile_data(cell)
-			if data == null or data.get_collision_polygons_count(0) > 0 or data.get_custom_data("is_ramp"):
+			if data == null or data.get_collision_polygons_count(0) > 0 or data.get_custom_data("isRamp"):
 				return false
 
 	for b: Building in allBuildings:
@@ -121,10 +121,10 @@ func validBuildingSpot(pos: Vector2, size: Vector2i, team: int) -> bool:
 
 	return true
 
-func validSpawnSpot(pos: Vector2, radius: float) -> bool:
+func validSpawnSpot(pos: Vector2, radius: float, is_flying: bool = false) -> bool:
 	# Check existing units.
 	for unit: Unit in allUnits:
-		if not is_instance_valid(unit):
+		if not is_instance_valid(unit) or unit.isFlying != is_flying:
 			continue
 
 		var min_dist := radius + unit.radius + 2.0
@@ -406,6 +406,7 @@ func issue_ability(pid: int, ability: Ability, entities: Array[Entity], details:
 			commandEntity(entity, ability, details.duplicate(), clear)
 
 func _ready():
+	
 	$CanvasLayer.visible = true
 	add_to_group("network_sync")
 	
@@ -446,8 +447,6 @@ func _ready():
 	SyncManager.scene_spawned.connect(_on_scene_spawned)
 	SyncManager.scene_despawned.connect(_on_scene_despawned)
 	
-	if multiplayer.is_server():
-		SyncManager.start()
 
 func setupBuildings():
 	

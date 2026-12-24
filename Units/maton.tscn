@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://cfs61dm3sts7t"]
 
-[ext_resource type="Script" uid="uid://d0vlxfgnfjn28" path="res://Units/maton.gd" id="1_3egmq"]
+[ext_resource type="Script" uid="uid://d0vlxfgnfjn28" path="res://Units/Scripts/maton.gd" id="1_3egmq"]
 [ext_resource type="Texture2D" uid="uid://byi6io1tmr4id" path="res://assets/units/matonunit.png" id="1_ehkvr"]
 [ext_resource type="Script" uid="uid://bgcn1bj0erk1s" path="res://Abilities/Scripts/Ability.gd" id="2_e5vbc"]
 [ext_resource type="Resource" uid="uid://bt8fqd2f2vxtr" path="res://Abilities/Resources/MoveAbility.tres" id="3_4ljnv"]
@@ -16,6 +16,7 @@
 [ext_resource type="Resource" uid="uid://bujihyeqeaoj7" path="res://Abilities/Resources/BuildMatonSchoolAbility.tres" id="11_a3cb0"]
 [ext_resource type="Texture2D" uid="uid://bivv1gy0ospce" path="res://assets/units/matonattacking.png" id="11_ayxji"]
 [ext_resource type="Resource" uid="uid://h36a6xu1xtnt" path="res://Abilities/Resources/EvolveMatiniAbility.tres" id="12_j7tir"]
+[ext_resource type="Resource" uid="uid://b5saw8qdihtyn" path="res://Abilities/Resources/BuildMatonFlightSchoolAbility.tres" id="13_aq3aj"]
 [ext_resource type="Resource" uid="uid://dflt7mbv8bp2o" path="res://Weapons/Weapons/Resources/MatonClaws.tres" id="13_qjinm"]
 [ext_resource type="Texture2D" uid="uid://c0hc7e2a17whx" path="res://assets/units/evolvingmaton.png" id="16_uci6h"]
 
@@ -56,7 +57,7 @@ radius = 9.0
 script = ExtResource("1_3egmq")
 radius = 9
 anim = NodePath("Sprite")
-abilities = Array[ExtResource("2_e5vbc")]([ExtResource("3_4ljnv"), ExtResource("4_yq7th"), ExtResource("5_2i02o"), ExtResource("6_y0lo8"), ExtResource("6_pqnft"), ExtResource("9_ljtg0"), ExtResource("10_qjinm"), ExtResource("11_a3cb0"), ExtResource("8_ubgg0"), ExtResource("12_j7tir")])
+abilities = Array[ExtResource("2_e5vbc")]([ExtResource("3_4ljnv"), ExtResource("4_yq7th"), ExtResource("5_2i02o"), ExtResource("6_y0lo8"), ExtResource("6_pqnft"), ExtResource("9_ljtg0"), ExtResource("10_qjinm"), ExtResource("11_a3cb0"), ExtResource("13_aq3aj"), ExtResource("8_ubgg0"), ExtResource("12_j7tir")])
 unitName = &"Maton"
 icon = ExtResource("1_ehkvr")
 weapons = Array[ExtResource("11_0gb3m")]([ExtResource("13_qjinm")])

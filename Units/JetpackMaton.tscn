@@ -1,0 +1,42 @@
+[gd_scene format=3 uid="uid://1ui0rfyk1bma"]
+
+[ext_resource type="Script" uid="uid://bjoh8y147kpsl" path="res://Units/Scripts/JetpackMaton.gd" id="1_guwfi"]
+[ext_resource type="Texture2D" uid="uid://c3hjocj6cirpa" path="res://assets/units/jetpackmaton.png" id="2_bu8bp"]
+[ext_resource type="Script" uid="uid://bgcn1bj0erk1s" path="res://Abilities/Scripts/Ability.gd" id="2_lqin8"]
+[ext_resource type="Resource" uid="uid://bt8fqd2f2vxtr" path="res://Abilities/Resources/MoveAbility.tres" id="3_7bh03"]
+[ext_resource type="Resource" uid="uid://cch3nbibqdyb6" path="res://Abilities/Resources/StopAbility.tres" id="4_wo53o"]
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_guwfi"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("2_bu8bp")
+}],
+"loop": 1,
+"name": &"idle",
+"speed": 5.0
+}]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_0wago"]
+radius = 8.0
+
+[node name="JetpackMaton" type="Node2D" unique_id=578789898 node_paths=PackedStringArray("anim")]
+script = ExtResource("1_guwfi")
+radius = 9
+speed = 8
+accelTicks = 20.0
+anim = NodePath("AnimatedSprite2D")
+maxhp = 20
+abilities = Array[ExtResource("2_lqin8")]([ExtResource("3_7bh03"), ExtResource("4_wo53o")])
+unitName = &"Jetpack Maton"
+icon = ExtResource("2_bu8bp")
+isFlying = true
+metadata/_custom_type_script = "uid://bjoh8y147kpsl"
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1618073270]
+scale = Vector2(0.33, 0.33)
+sprite_frames = SubResource("SpriteFrames_guwfi")
+animation = &"idle"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1047327763]
+shape = SubResource("CircleShape2D_0wago")

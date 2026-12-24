@@ -3,6 +3,10 @@ class_name Unit extends Entity
 @export var radius := 16
 @export var separation_strength := 2
 @export var speed := 5
+
+@export var accelTicks := 1.0
+var accel := 0.0
+
 @export var targetSight := 100
 
 @export var armyUnit := true
@@ -11,6 +15,7 @@ class_name Unit extends Entity
 var carried_spyleons: int = 0
 
 @export var anim : AnimatedSprite2D
+
 
 func playAnim(animation) -> bool:
 	if anim.sprite_frames.has_animation(animation):
@@ -27,3 +32,9 @@ func _save_state() -> Dictionary:
 func _load_state(state: Dictionary) -> void:
 	super._load_state(state)
 	carried_spyleons = state.carried_spyleons
+
+func tick(world : World):
+	super(world)
+	
+	if currentState == STATE.IDLE:
+		accel = 0

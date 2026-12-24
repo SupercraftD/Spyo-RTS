@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://dibqfa2t3ueug"]
 
-[ext_resource type="Script" uid="uid://bfb5q07wafalc" path="res://Building/SpyleonDeposit.gd" id="1_q2qte"]
+[ext_resource type="Script" uid="uid://bfb5q07wafalc" path="res://Building/Scripts/SpyleonDeposit.gd" id="1_q2qte"]
 [ext_resource type="Texture2D" uid="uid://dr5q1j6o4oxbb" path="res://assets/units/spyleondeposit.png" id="2_ij124"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_0wago"]

@@ -71,6 +71,7 @@ var weapon_cooldowns: Array[int] = []
 @export var isProducer := false
 
 @export var vision := 300.0
+@export var isFlying := false
 
 func spawn():
 	hp = maxhp
@@ -245,3 +246,8 @@ func _get_world() -> World:
 		current = current.get_parent()
 
 	return null
+
+
+func _process(delta):
+	if isFlying:
+		z_index = 2

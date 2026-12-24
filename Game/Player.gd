@@ -17,7 +17,7 @@ var building_memory_visuals: Dictionary[int, Building] = {}
 var elevation_masks: Array[PackedInt64Array] = []
 var max_elevation := 3
 
-var spyleons = 200
+var spyleons = 1200
 
 var ctrlgrps : Dictionary[String, Array]= {}
 
@@ -200,7 +200,7 @@ func _addVision(entity: Entity, origin: Vector2) -> void:
 			if word == last_word and (last & 63) < 63:
 				mask &= (1 << ((last & 63) + 1)) - 1
 
-			var allowed := mask & elevation_masks[elevation][word]
+			var allowed := mask if entity.isFlying else mask & elevation_masks[elevation][word]
 			visible_cells[word] |= allowed
 			explored_cells[word] |= allowed
 
@@ -553,7 +553,8 @@ func handle_world_click(world_pos: Vector2) -> void:
 	
 	
 	var ability := pending_ability
-	
+	if ui != null and not ui.canAffordAbility(ability):
+		return
 	if len(selectedUnits) <= 0 or selectedUnits[0].abilities.find(ability) == -1:
 		return
 	

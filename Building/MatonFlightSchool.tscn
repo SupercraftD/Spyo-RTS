@@ -1,0 +1,28 @@
+[gd_scene format=3 uid="uid://duwrjdkafg335"]
+
+[ext_resource type="Script" uid="uid://bhctrt4axkrbm" path="res://Building/Scripts/matonFlightSchool.gd" id="1_2xv0w"]
+[ext_resource type="Script" uid="uid://bgcn1bj0erk1s" path="res://Abilities/Scripts/Ability.gd" id="2_eikho"]
+[ext_resource type="Texture2D" uid="uid://0kxa5jofudsf" path="res://assets/units/matonflightschool.png" id="2_ueflw"]
+[ext_resource type="Resource" uid="uid://bfqy3h4ommvy1" path="res://Abilities/Resources/TrainJetpackMatonAbility.tres" id="3_dhlh2"]
+[ext_resource type="Resource" uid="uid://byy1ne0hh3ms3" path="res://Abilities/Resources/SetRallyPointAbility.tres" id="4_dhlh2"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_0wago"]
+size = Vector2(62, 97)
+
+[node name="MatonFlightSchool" type="Node2D" unique_id=31829460]
+script = ExtResource("1_2xv0w")
+size = Vector2i(62, 97)
+maxhp = 300
+abilities = Array[ExtResource("2_eikho")]([ExtResource("3_dhlh2"), ExtResource("4_dhlh2")])
+unitName = &"Maton Flight School"
+icon = ExtResource("2_ueflw")
+isProducer = true
+metadata/_custom_type_script = "uid://bhctrt4axkrbm"
+
+[node name="Matonflightschool" type="Sprite2D" parent="." unique_id=1419178540]
+position = Vector2(33, 49)
+texture = ExtResource("2_ueflw")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1282894365]
+position = Vector2(31, 48.5)
+shape = SubResource("RectangleShape2D_0wago")

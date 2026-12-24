@@ -1,13 +1,15 @@
-[gd_resource type="Resource" script_class="TrainMaton" format=3 uid="uid://3n8t3rgm7aqm"]
+[gd_resource type="Resource" script_class="TrainUnitAbility" format=3 uid="uid://bjq5w5dadro1j"]
 
-[ext_resource type="Script" uid="uid://5c6hkl1fkd4h" path="res://Abilities/Scripts/TrainMaton.gd" id="1_bas85"]
+[ext_resource type="Script" uid="uid://cqq2dfyuwtv3m" path="res://Abilities/Scripts/TrainUnit.gd" id="1_btlt6"]
 [ext_resource type="Texture2D" uid="uid://byi6io1tmr4id" path="res://assets/units/matonunit.png" id="1_i375w"]
 
 [resource]
-script = ExtResource("1_bas85")
-time = 60
+script = ExtResource("1_btlt6")
+unit_name = &"maton"
+unit_radius = 9.0
+time = 90
 trainIcon = ExtResource("1_i375w")
 icon = ExtResource("1_i375w")
 name = &"Train Maton"
 defaultClear = false
-metadata/_custom_type_script = "uid://5c6hkl1fkd4h"
+metadata/_custom_type_script = "uid://cqq2dfyuwtv3m"

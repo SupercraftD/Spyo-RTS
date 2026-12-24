@@ -29,7 +29,7 @@ func _exit_tree():
 		copy_button.queue_free()
 
 func _on_copy_button_pressed():
-	var url = "https://backwater-datebook-unreeling.ngrok-free.dev/tmp_js_export.html"
+	var url = "https://cone-compactly-privacy.ngrok-free.dev/tmp_js_export.html"
 	
 	# Copy to clipboard instantly
 	DisplayServer.clipboard_set(url)

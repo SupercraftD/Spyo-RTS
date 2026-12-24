@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="TrainUnitAbility" format=3 uid="uid://bfqy3h4ommvy1"]
+
+[ext_resource type="Script" uid="uid://cqq2dfyuwtv3m" path="res://Abilities/Scripts/TrainUnit.gd" id="1_hiun2"]
+[ext_resource type="Texture2D" uid="uid://c3hjocj6cirpa" path="res://assets/units/jetpackmaton.png" id="1_lw6as"]
+
+[resource]
+script = ExtResource("1_hiun2")
+unit_name = &"Jetpack Maton"
+unit_radius = 9.0
+is_flying = true
+cost = 75
+time = 120
+trainIcon = ExtResource("1_lw6as")
+icon = ExtResource("1_lw6as")
+name = &"Train Jetpack Maton"
+defaultClear = false
+metadata/_custom_type_script = "uid://cqq2dfyuwtv3m"

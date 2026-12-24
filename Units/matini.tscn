@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://c8pm5qay0xnbt"]
 
-[ext_resource type="Script" uid="uid://5ftc0oyhh1sc" path="res://Units/matini.gd" id="1_pclj6"]
+[ext_resource type="Script" uid="uid://5ftc0oyhh1sc" path="res://Units/Scripts/matini.gd" id="1_pclj6"]
 [ext_resource type="Texture2D" uid="uid://cy3sy2egqbh33" path="res://assets/units/matini.png" id="2_6pfh6"]
 [ext_resource type="Script" uid="uid://bgcn1bj0erk1s" path="res://Abilities/Scripts/Ability.gd" id="2_657qf"]
 [ext_resource type="Resource" uid="uid://bt8fqd2f2vxtr" path="res://Abilities/Resources/MoveAbility.tres" id="3_gcgf8"]
@@ -39,7 +39,7 @@ radius = 14.035668
 [node name="Matini" type="Node2D" unique_id=1770746719 node_paths=PackedStringArray("anim")]
 script = ExtResource("1_pclj6")
 radius = 14
-speed = 8
+speed = 7
 targetSight = 256
 anim = NodePath("Sprite")
 maxhp = 25

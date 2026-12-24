@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://bic3io50t8f3w"]
 
-[ext_resource type="Script" uid="uid://7qqliqj4v1p3" path="res://Building/maton_school.gd" id="1_3ct4s"]
+[ext_resource type="Script" uid="uid://7qqliqj4v1p3" path="res://Building/Scripts/maton_school.gd" id="1_3ct4s"]
 [ext_resource type="Texture2D" uid="uid://5n2rjaagmsox" path="res://assets/units/matonschool.png" id="1_tyjvc"]
 [ext_resource type="Script" uid="uid://bgcn1bj0erk1s" path="res://Abilities/Scripts/Ability.gd" id="2_0os6e"]
 [ext_resource type="Resource" uid="uid://c3fxe1o80v2xm" path="res://Abilities/Resources/ResearchEvolveMatiniAbility.tres" id="3_3vf6l"]
